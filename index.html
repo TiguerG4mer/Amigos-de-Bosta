@@ -1,219 +1,208 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt-PT" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Amigos de Bosta - Edição Digital</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Poppins & Space Grotesk -->
+
+    <!-- Google Fonts: Fredoka (títulos divertidos/party) & Plus Jakarta Sans (leitura limpa) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
-    <!-- Font Awesome para Ícones -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome para ícones -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Canvas Confetti para celebrações -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <!-- Confetti para celebração -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        party: {
+                            bg: '#09090b',
+                            card: '#18181b',
+                            pink: '#ff007f',
+                            cyan: '#00f0ff',
+                            yellow: '#ffe600',
+                            purple: '#8a2be2',
+                            lime: '#39ff14'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
 
     <style>
-        :root {
-            --neon-pink: #ff007f;
-            --neon-purple: #8a2be2;
-            --neon-cyan: #00f3ff;
-            --neon-yellow: #ffe600;
-            --bg-dark: #09090b;
-            --card-bg: #18181b;
-        }
-
         body {
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--bg-dark);
-            color: #ffffff;
-            background-image: 
-                radial-gradient(circle at 15% 15%, rgba(255, 0, 127, 0.15) 0%, transparent 45%),
-                radial-gradient(circle at 85% 85%, rgba(138, 43, 226, 0.2) 0%, transparent 45%);
+            background-color: #09090b;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(255, 0, 127, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 25%, rgba(0, 240, 255, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(138, 43, 226, 0.16) 0%, transparent 50%);
             min-height: 100vh;
             overflow-x: hidden;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .font-display {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-
-        /* Efeitos Néon e Sombras */
-        .neon-border-pink {
-            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4), inset 0 0 10px rgba(255, 0, 127, 0.2);
-            border: 2px solid var(--neon-pink);
-        }
-
-        .neon-border-cyan {
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4), inset 0 0 10px rgba(0, 243, 255, 0.2);
-            border: 2px solid var(--neon-cyan);
         }
 
         .neon-text-pink {
-            text-shadow: 0 0 10px rgba(255, 0, 127, 0.7), 0 0 20px rgba(255, 0, 127, 0.5);
+            text-shadow: 0 0 12px rgba(255, 0, 127, 0.65), 0 0 28px rgba(255, 0, 127, 0.35);
+        }
+
+        .neon-text-cyan {
+            text-shadow: 0 0 12px rgba(0, 240, 255, 0.6), 0 0 24px rgba(0, 240, 255, 0.3);
         }
 
         .neon-text-yellow {
-            text-shadow: 0 0 10px rgba(255, 230, 0, 0.7), 0 0 20px rgba(255, 230, 0, 0.4);
+            text-shadow: 0 0 12px rgba(255, 230, 0, 0.6);
         }
 
-        /* Botões Estilo Jogo de Festa */
         .btn-party {
-            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
         }
 
-        .btn-party:active {
-            transform: scale(0.95);
+        .btn-party:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.015);
+            filter: brightness(1.06);
+        }
+
+        .btn-party:active:not(:disabled) {
+            transform: translateY(2px) scale(0.97);
         }
 
         .btn-gradient-pink {
-            background: linear-gradient(135deg, #ff007f 0%, #b800e6 100%);
-            box-shadow: 0 6px 0 #7a0099, 0 10px 20px rgba(255, 0, 127, 0.4);
-        }
-        .btn-gradient-pink:active {
-            box-shadow: 0 2px 0 #7a0099, 0 4px 10px rgba(255, 0, 127, 0.4);
-            transform: translateY(4px);
+            background: linear-gradient(135deg, #ff007f 0%, #8a2be2 100%);
+            box-shadow: 0 6px 20px -4px rgba(255, 0, 127, 0.55);
         }
 
         .btn-gradient-cyan {
-            background: linear-gradient(135deg, #00f3ff 0%, #0077ff 100%);
-            box-shadow: 0 6px 0 #004499, 0 10px 20px rgba(0, 243, 255, 0.3);
+            background: linear-gradient(135deg, #00f0ff 0%, #0ea5e9 100%);
+            box-shadow: 0 6px 20px -4px rgba(0, 240, 255, 0.45);
             color: #09090b;
-        }
-        .btn-gradient-cyan:active {
-            box-shadow: 0 2px 0 #004499, 0 4px 10px rgba(0, 243, 255, 0.3);
-            transform: translateY(4px);
         }
 
         .btn-gradient-yellow {
-            background: linear-gradient(135deg, #ffe600 0%, #ff9900 100%);
-            box-shadow: 0 6px 0 #b36b00, 0 10px 20px rgba(255, 230, 0, 0.3);
+            background: linear-gradient(135deg, #ffe600 0%, #f59e0b 100%);
+            box-shadow: 0 6px 20px -4px rgba(255, 230, 0, 0.45);
             color: #09090b;
-        }
-        .btn-gradient-yellow:active {
-            box-shadow: 0 2px 0 #b36b00, 0 4px 10px rgba(255, 230, 0, 0.3);
-            transform: translateY(4px);
-        }
-
-        /* Carta 3D Flip */
-        .perspective-1000 {
-            perspective: 1000px;
-        }
-        .card-inner {
-            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-            transform-style: preserve-3d;
-        }
-        .card-flipped {
-            transform: rotateY(180deg);
-        }
-        .card-front, .card-back {
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-        }
-        .card-back {
-            transform: rotateY(180deg);
-        }
-
-        /* Animações Personalizadas */
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-8px) rotate(2deg); }
-        }
-        .animate-float {
-            animation: float 3.5s ease-in-out infinite;
         }
 
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.8) translateY(15px); }
+            0% { opacity: 0; transform: scale(0.92) translateY(12px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
+
         .animate-pop-in {
-            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
         @keyframes pulseGlow {
             0%, 100% { box-shadow: 0 0 15px rgba(255, 0, 127, 0.5); }
             50% { box-shadow: 0 0 30px rgba(255, 0, 127, 0.9), 0 0 45px rgba(138, 43, 226, 0.6); }
         }
+
         .animate-pulse-glow {
             animation: pulseGlow 2s infinite;
         }
 
-        /* Scrollbar discreta */
+        @keyframes floatReaction {
+            0% { opacity: 0; transform: translateY(16px) scale(0.7); }
+            20% { opacity: 1; transform: translateY(0px) scale(1.15); }
+            100% { opacity: 0; transform: translateY(-75px) scale(0.95); }
+        }
+
+        .animate-reaction-float {
+            animation: floatReaction 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes coinSpin {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(540deg) scale(1.18); }
+            100% { transform: rotateY(1080deg) scale(1); }
+        }
+
+        .animate-coin-spin {
+            animation: coinSpin 1.1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
         ::-webkit-scrollbar {
             width: 6px;
+            height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #121215;
+            background: #18181b;
+            border-radius: 999px;
         }
         ::-webkit-scrollbar-thumb {
             background: #3f3f46;
-            border-radius: 10px;
+            border-radius: 999px;
         }
     </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="text-zinc-100 font-sans antialiased selection:bg-pink-500 selection:text-white flex flex-col min-h-screen">
 
-    <!-- Notificação Toast Personalizada (Substitui alert/confirm) -->
+    <!-- Notificação Toast Personalizada -->
     <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none flex flex-col gap-2"></div>
 
+    <!-- Camada de Reações & Emojis ao Vivo (Modo Online) -->
+    <div id="live-reactions-layer" class="fixed inset-x-0 bottom-24 z-40 pointer-events-none flex flex-col items-center gap-1.5 px-4"></div>
+
     <!-- Cabeçalho Superior -->
-    <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between z-20">
-        <button id="btn-home" onclick="confirmQuitGame()" class="hidden text-zinc-400 hover:text-white bg-zinc-900/90 border border-zinc-800 px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
-            <i class="fa-solid fa-house"></i> <span class="hidden sm:inline">Menu</span>
+    <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+        <button id="btn-home-nav" onclick="goHome()" class="flex items-center gap-2 text-sm font-semibold text-zinc-400 hover:text-white bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 px-3.5 py-2 rounded-xl transition">
+            <i class="fa-solid fa-house"></i>
+            <span class="hidden sm:inline">Início</span>
         </button>
 
-        <div id="header-room-badge" class="hidden bg-zinc-900/90 border border-cyan-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer" onclick="copyRoomCode()">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-            <span class="text-xs text-zinc-400 uppercase font-bold">Sala:</span>
-            <span id="header-room-code" class="font-display font-bold text-cyan-400 tracking-wider">----</span>
-            <i class="fa-regular fa-copy text-xs text-zinc-400 ml-1"></i>
-        </div>
-
-        <div class="flex items-center gap-2 ml-auto">
-            <button id="btn-scoreboard-toggle" onclick="toggleScoreboardModal()" class="hidden bg-zinc-900/90 border border-yellow-500/40 text-yellow-400 px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 hover:bg-zinc-800 transition">
-                <span>💩</span>
-                <span id="header-round-info">Ronda 1</span>
-            </button>
-
-            <button id="btn-sound" onclick="toggleSound()" class="bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:text-white w-10 h-10 rounded-xl flex items-center justify-center transition" title="Som">
-                <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+        <div id="header-game-info" class="hidden items-center gap-2 bg-zinc-900/90 border border-zinc-800 px-3.5 py-1.5 rounded-full text-xs font-bold">
+            <span id="header-round-info" class="text-cyan-400">Ronda 1</span>
+            <span class="text-zinc-600">•</span>
+            <button onclick="toggleScoreboardModal()" class="text-yellow-400 hover:text-yellow-300 flex items-center gap-1 cursor-pointer">
+                <span>💩 Placar</span>
+                <i class="fa-solid fa-chevron-down text-[10px]"></i>
             </button>
         </div>
+
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="Ligar/Desligar Som" class="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition">
+            <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+        </button>
     </header>
 
-    <!-- Área Principal do Jogo -->
-    <main class="flex-1 w-full max-w-xl mx-auto px-4 pb-8 flex flex-col justify-center">
+    <!-- Contentor Principal -->
+    <main class="flex-1 w-full max-w-xl mx-auto px-4 py-4 flex flex-col justify-center">
 
         <!-- =========================================================
-             ECRÃ 1: MENU PRINCIPAL
+             ECRÃ 1: MENU INICIAL
         ========================================================= -->
-        <section id="screen-home" class="animate-pop-in flex flex-col items-center text-center my-auto py-4">
-            <div class="relative mb-4 animate-float">
-                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-pink-600 via-purple-600 to-cyan-500 p-1 shadow-2xl rotate-3">
-                    <div class="w-full h-full bg-zinc-950 rounded-[20px] flex items-center justify-center text-5xl sm:text-6xl">
+        <section id="screen-home" class="animate-pop-in flex flex-col items-center text-center">
+            <div class="relative mb-3">
+                <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400 via-pink-500 to-purple-600 p-0.5 shadow-2xl animate-pulse-glow mx-auto flex items-center justify-center">
+                    <div class="w-full h-full bg-zinc-950 rounded-[22px] flex items-center justify-center text-5xl select-none">
                         💩
                     </div>
                 </div>
-                <span class="absolute -top-2 -right-3 bg-yellow-400 text-zinc-950 text-xs font-black px-2.5 py-1 rounded-full uppercase tracking-wider rotate-12 shadow-lg">
-                    PT-PT 🇵🇹
+                <span class="absolute -bottom-2 -right-2 bg-yellow-400 text-zinc-950 font-display font-bold text-xs px-2.5 py-0.5 rounded-full rotate-6 shadow-lg">
+                    PT-PT
                 </span>
             </div>
 
-            <h1 class="font-display text-4xl sm:text-5xl font-black tracking-tight uppercase leading-none mb-2">
-                Amigos de <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-fuchsia-500 to-yellow-400 neon-text-pink">Bosta</span>
+            <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white mt-2">
+                Amigos de <span class="text-pink-500 neon-text-pink">Bosta</span>
             </h1>
-            <p class="text-zinc-400 text-sm sm:text-base max-w-sm mb-8">
-                O jogo de festa onde descobres o que os teus amigos realmente pensam de ti. Sem filtros!
+            <p class="text-zinc-400 text-sm sm:text-base mt-1.5 mb-7 max-w-md">
+                O jogo de festa onde descobres quem é a verdadeira bosta do grupo. Sem filtros, sem piedade!
             </p>
 
-            <!-- Botões de Modo de Jogo -->
             <div class="w-full space-y-4">
                 <button onclick="openLocalSetup()" class="btn-party btn-gradient-pink w-full py-4 px-6 rounded-2xl font-bold text-lg text-white flex items-center justify-between">
                     <div class="flex items-center gap-3.5 text-left">
@@ -243,7 +232,7 @@
 
                 <button onclick="openCustomCardsModal()" class="w-full py-3.5 px-5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
                     <i class="fa-solid fa-layer-group text-yellow-400"></i>
-                    <span>Baralho & Cartas Personalizadas (<span id="deck-count-badge">60</span>)</span>
+                    <span>Baralho, Categorias & Cartas (<span id="deck-count-badge">60</span>)</span>
                 </button>
             </div>
         </section>
@@ -283,58 +272,108 @@
 
                 <div>
                     <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400 block mb-2">
+                        Categoria do Baralho:
+                    </label>
+                    <select id="local-category-select" onchange="setSelectedCategory(this.value)" class="w-full bg-zinc-950 border border-zinc-700 focus:border-pink-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+                        <option value="all">🎲 Todas as Categorias (Mistura)</option>
+                        <option value="classica">🔥 Clássica</option>
+                        <option value="picante">🌶️ Picante / +18</option>
+                        <option value="copos">🍻 Noite de Copos</option>
+                        <option value="personalizada">✨ Só Cartas Personalizadas</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400 block mb-2">
                         Pontos de 💩 para ganhar o título:
                     </label>
-                    <div class="grid grid-cols-4 gap-2" id="local-target-score-selector">
-                        <button type="button" onclick="setTargetScore(3)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="3">3 💩</button>
-                        <button type="button" onclick="setTargetScore(5)" class="target-btn py-2.5 rounded-xl font-bold border-2 border-pink-500 bg-pink-500/20 text-white" data-score="5">5 💩</button>
-                        <button type="button" onclick="setTargetScore(7)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="7">7 💩</button>
-                        <button type="button" onclick="setTargetScore(10)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="10">10 💩</button>
+                    <div class="grid grid-cols-4 gap-2" id="target-score-options">
+                        <button type="button" data-score="3" onclick="selectTargetScore(3)" class="score-opt py-2.5 rounded-xl font-bold text-sm border border-zinc-700 bg-zinc-950 text-zinc-300">3 💩</button>
+                        <button type="button" data-score="5" onclick="selectTargetScore(5)" class="score-opt py-2.5 rounded-xl font-bold text-sm border border-pink-500 bg-pink-500/20 text-white">5 💩</button>
+                        <button type="button" data-score="7" onclick="selectTargetScore(7)" class="score-opt py-2.5 rounded-xl font-bold text-sm border border-zinc-700 bg-zinc-950 text-zinc-300">7 💩</button>
+                        <button type="button" data-score="10" onclick="selectTargetScore(10)" class="score-opt py-2.5 rounded-xl font-bold text-sm border border-zinc-700 bg-zinc-950 text-zinc-300">10 💩</button>
                     </div>
                 </div>
 
                 <div>
                     <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400 block mb-2">
-                        Modo de Votação Local:
+                        Estilo de Votação Local:
                     </label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="mode-secret-btn" onclick="setLocalVoteMode('secret')" class="p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 text-left transition">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button type="button" id="vote-mode-secret" onclick="setLocalVoteMode('secret')" class="p-3 rounded-xl border border-cyan-400 bg-cyan-400/15 text-left transition">
                             <div class="font-bold text-sm text-cyan-300">🤫 Voto Secreto</div>
-                            <div class="text-[11px] text-zinc-300 mt-0.5">Passa o telemóvel a cada um</div>
+                            <div class="text-xs text-zinc-400 mt-0.5">Cada um vota sem os outros verem</div>
                         </button>
-                        <button type="button" id="mode-group-btn" onclick="setLocalVoteMode('group')" class="p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition">
-                            <div class="font-bold text-sm text-zinc-300">🗣️ Apontar / Rápido</div>
-                            <div class="text-[11px] text-zinc-400 mt-0.5">Todos apontam e escolhem o alvo</div>
+                        <button type="button" id="vote-mode-group" onclick="setLocalVoteMode('group')" class="p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition">
+                            <div class="font-bold text-sm text-zinc-200">🗣️ Apontar na Mesa</div>
+                            <div class="text-xs text-zinc-400 mt-0.5">Contagem rápida num só ecrã</div>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <button id="btn-start-local" onclick="startLocalGame()" disabled class="btn-party btn-gradient-pink w-full py-4 rounded-2xl font-black text-lg uppercase tracking-wide text-white disabled:opacity-40 disabled:pointer-events-none">
-                Começar a Festa 🔥
+            <button id="btn-start-local" onclick="startLocalGame()" disabled class="btn-party btn-gradient-pink w-full py-4 rounded-2xl font-display font-bold text-xl text-white disabled:opacity-40 disabled:cursor-not-allowed">
+                Começar Jogo 🔥
             </button>
         </section>
 
         <!-- =========================================================
-             ECRÃ 3: LOBBY ONLINE (CRIAR / ENTRAR SALA)
+             ECRÃ 3: LOBBY SALA ONLINE
         ========================================================= -->
         <section id="screen-online-lobby" class="hidden animate-pop-in flex flex-col gap-5">
-            <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 shadow-xl">
-                <h2 class="font-display text-2xl font-bold mb-1">🌐 Sala Online</h2>
-                <p class="text-xs text-zinc-400 mb-5">Joga à distância ou na mesma sala com cada um no seu telemóvel.</p>
+            <div id="firebase-config-banner" class="hidden bg-amber-500/15 border border-amber-400/50 text-amber-200 rounded-2xl p-4 text-xs leading-relaxed">
+                <div class="font-bold text-amber-300 mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Configuração Firebase em Falta
+                </div>
+                Para jogar online em tempo real entre vários telemóveis, abre o código e coloca o URL da tua <strong>Firebase Realtime Database</strong> em <code class="bg-black/40 px-1.5 py-0.5 rounded">FIREBASE_DB_URL</code>.
+            </div>
 
-                <label class="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-1.5">O teu Nome / Alcunha</label>
-                <input type="text" id="online-player-name" maxlength="16" placeholder="Ex: Zé da Esquina" class="w-full bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-white placeholder-zinc-500 outline-none font-semibold mb-5">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+                <h2 class="font-display text-2xl font-bold text-cyan-400 neon-text-cyan mb-1">
+                    🌐 Sala Online
+                </h2>
+                <p class="text-xs text-zinc-400 mb-5">Cria uma sala e partilha o código de 4 letras com os teus amigos.</p>
+
+                <!-- Nome do Jogador -->
+                <div class="mb-5">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400 block mb-1.5">
+                        O Teu Nome / Alcunha
+                    </label>
+                    <input type="text" id="online-player-name" maxlength="16" placeholder="Ex: Zé, Manel, Bia..." class="w-full bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-white placeholder-zinc-500 outline-none font-medium">
+                </div>
 
                 <!-- Criar Sala -->
                 <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 mb-4">
-                    <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center justify-between gap-2 mb-2">
                         <span class="font-bold text-sm text-pink-400">Criar Nova Sala</span>
-                        <select id="online-target-score" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none">
-                            <option value="3">Meta: 3 💩</option>
-                            <option value="5" selected>Meta: 5 💩</option>
-                            <option value="7">Meta: 7 💩</option>
-                            <option value="10">Meta: 10 💩</option>
+                        <div class="flex items-center gap-1.5">
+                            <select id="online-max-players" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-xs font-bold text-cyan-300 outline-none">
+                                <option value="3">Máx: 3</option>
+                                <option value="4">Máx: 4</option>
+                                <option value="5">Máx: 5</option>
+                                <option value="6">Máx: 6</option>
+                                <option value="7">Máx: 7</option>
+                                <option value="8">Máx: 8</option>
+                                <option value="9">Máx: 9</option>
+                                <option value="10">Máx: 10</option>
+                                <option value="11">Máx: 11</option>
+                                <option value="12" selected>Máx: 12</option>
+                            </select>
+                            <select id="online-target-score" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none">
+                                <option value="3">Meta: 3 💩</option>
+                                <option value="5" selected>Meta: 5 💩</option>
+                                <option value="7">Meta: 7 💩</option>
+                                <option value="10">Meta: 10 💩</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <select id="online-category-select" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none">
+                            <option value="all">🎲 Todas as Categorias (Mistura)</option>
+                            <option value="classica">🔥 Clássica</option>
+                            <option value="picante">🌶️ Picante / +18</option>
+                            <option value="copos">🍻 Noite de Copos</option>
+                            <option value="personalizada">✨ Só Cartas Personalizadas</option>
                         </select>
                     </div>
                     <button onclick="createOnlineRoom()" id="btn-create-room" class="btn-party btn-gradient-pink w-full py-3.5 rounded-xl font-bold text-white text-sm uppercase tracking-wider">
@@ -342,19 +381,13 @@
                     </button>
                 </div>
 
-                <div class="relative flex py-2 items-center">
-                    <div class="flex-grow border-t border-zinc-800"></div>
-                    <span class="flex-shrink mx-3 text-xs text-zinc-500 font-bold uppercase">OU</span>
-                    <div class="flex-grow border-t border-zinc-800"></div>
-                </div>
-
                 <!-- Entrar numa Sala -->
-                <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 mt-2">
-                    <label class="font-bold text-sm text-cyan-400 block mb-2">Entrar com Código</label>
+                <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800">
+                    <span class="font-bold text-sm text-cyan-400 block mb-2">Entrar numa Sala Existente</span>
                     <div class="flex gap-2">
-                        <input type="text" id="online-room-code-input" maxlength="5" placeholder="CÓDIGO" class="w-1/2 bg-zinc-900 border border-zinc-700 focus:border-cyan-400 rounded-xl px-3 py-3 text-center font-display font-black text-xl tracking-widest uppercase text-cyan-300 placeholder-zinc-600 outline-none">
-                        <button onclick="joinOnlineRoom()" id="btn-join-room" class="btn-party btn-gradient-cyan w-1/2 py-3 rounded-xl font-black text-sm uppercase tracking-wider">
-                            Entrar
+                        <input type="text" id="online-room-code-input" maxlength="5" placeholder="CÓDIGO" class="w-32 bg-zinc-900 border border-zinc-700 focus:border-cyan-400 rounded-xl px-3 py-3 text-center font-display font-bold text-lg uppercase tracking-widest text-white placeholder-zinc-600 outline-none">
+                        <button onclick="joinOnlineRoom()" id="btn-join-room" class="btn-party btn-gradient-cyan flex-1 py-3 rounded-xl font-bold text-sm uppercase tracking-wider">
+                            Entrar na Sala
                         </button>
                     </div>
                 </div>
@@ -371,93 +404,118 @@
                     <span id="waiting-room-code" class="font-display text-4xl font-black tracking-widest text-cyan-400">-----</span>
                     <i class="fa-regular fa-copy text-zinc-400"></i>
                 </div>
-                <p class="text-xs text-zinc-400">Partilha este código com os teus amigos para entrarem!</p>
+                <p class="text-xs text-zinc-400 mb-3">Partilha este código ou envia o link direto aos teus amigos!</p>
 
-                <div class="mt-6 text-left">
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+                    <button type="button" onclick="shareRoomLink()" class="bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-300 text-xs font-bold px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-share-nodes"></i> Partilhar Link Direto
+                    </button>
+                    <span id="waiting-category-badge" class="bg-zinc-950 border border-zinc-800 text-zinc-300 text-xs font-bold px-3 py-2 rounded-xl">
+                        🎲 Todas as Categorias
+                    </span>
+                </div>
+
+                <div class="mt-4 text-left">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold uppercase text-zinc-400">Jogadores na Sala</span>
-                        <span id="waiting-player-count" class="text-xs font-bold text-cyan-400">1 jogador</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Jogadores na Sala</span>
+                        <span id="waiting-player-count" class="text-xs font-bold text-cyan-400">0 / 12 jogadores</span>
                     </div>
                     <div id="waiting-players-list" class="space-y-2 max-h-56 overflow-y-auto">
-                        <!-- Lista dinâmica -->
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
+                <!-- Cartas Personalizadas da Sala (Antes do Admin Iniciar) -->
+                <div class="mt-5 pt-4 border-t border-zinc-800/90 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-yellow-300">
+                            ✨ Cartas Personalizadas da Sala (<span id="room-custom-cards-count">0</span>)
+                        </span>
+                        <select id="room-custom-card-category" class="bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] font-bold text-zinc-200 outline-none">
+                            <option value="classica">🔥 Clássica</option>
+                            <option value="picante">🌶️ +18</option>
+                            <option value="copos">🍻 Copos</option>
+                        </select>
+                    </div>
+                    <form onsubmit="addRoomCustomCard(event)" class="flex gap-2 mb-2.5">
+                        <input type="text" id="room-custom-card-input" maxlength="140" placeholder="Adiciona uma carta da sala antes de começar..." class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none">
+                        <button type="submit" class="btn-party btn-gradient-yellow px-3.5 py-2 rounded-xl font-bold text-xs uppercase">
+                            + Carta
+                        </button>
+                    </form>
+                    <div id="room-custom-cards-list" class="space-y-1.5 max-h-36 overflow-y-auto">
+                        <!-- Preenchido via JS -->
                     </div>
                 </div>
             </div>
 
-            <div id="waiting-host-controls" class="hidden">
-                <button id="btn-start-online" onclick="startOnlineGame()" class="btn-party btn-gradient-pink w-full py-4 rounded-2xl font-black text-lg uppercase tracking-wider text-white">
-                    Iniciar Jogo (Mín. 3) 🚀
-                </button>
-            </div>
-            <div id="waiting-guest-msg" class="hidden text-center bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 text-sm text-zinc-300">
-                <i class="fa-solid fa-spinner fa-spin text-cyan-400 mr-2"></i>
+            <button id="btn-start-online-game" onclick="startOnlineGame()" disabled class="hidden btn-party btn-gradient-pink w-full py-4 rounded-2xl font-display font-bold text-xl text-white disabled:opacity-40">
+                Iniciar Partida (mín. 3 jogadores)
+            </button>
+
+            <div id="waiting-host-msg" class="text-center text-sm text-zinc-400 bg-zinc-900/60 border border-zinc-800/80 py-3.5 px-4 rounded-2xl">
+                <i class="fa-solid fa-spinner fa-spin mr-2 text-cyan-400"></i>
                 À espera que o anfitrião inicie a partida...
             </div>
         </section>
 
         <!-- =========================================================
-             ECRÃ 5: PASSA O TELEMÓVEL (VOTO SECRETO LOCAL)
+             ECRÃ 5: PASSA O TELEMÓVEL (PRIVACIDADE VOTO SECRETO)
         ========================================================= -->
-        <section id="screen-pass-phone" class="hidden animate-pop-in flex flex-col items-center text-center my-auto">
-            <div class="w-full bg-zinc-900/95 neon-border-pink rounded-3xl p-7 sm:p-9 shadow-2xl">
-                <div class="w-20 h-20 rounded-full bg-pink-500/20 border-2 border-pink-500 flex items-center justify-center text-4xl mx-auto mb-4 animate-bounce">
+        <section id="screen-pass-phone" class="hidden animate-pop-in text-center">
+            <div class="bg-zinc-900/95 border border-zinc-800 rounded-3xl p-7 sm:p-8 shadow-2xl">
+                <div class="w-20 h-20 rounded-2xl bg-pink-500/15 border border-pink-500/40 text-pink-400 flex items-center justify-center text-4xl mx-auto mb-4">
                     🙈
                 </div>
-                <p class="text-xs font-bold uppercase tracking-widest text-pink-400 mb-1">Votação Secreta</p>
-                <h2 class="text-xl text-zinc-300 font-semibold mb-2">Passa o telemóvel a:</h2>
-                <div id="pass-player-name" class="font-display text-3xl sm:text-4xl font-black text-white bg-zinc-950 py-3 px-5 rounded-2xl border border-zinc-800 mb-6 truncate">
+                <p class="text-xs font-bold uppercase tracking-widest text-zinc-400 mb-1">Modo Voto Secreto</p>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-2">
+                    Passa o telemóvel a
+                </h2>
+                <div id="pass-phone-player-name" class="font-display text-3xl sm:text-4xl font-extrabold text-pink-500 neon-text-pink mb-6">
                     Jogador
                 </div>
                 <p class="text-xs text-zinc-400 mb-6">
-                    Ninguém pode espreitar! Carrega no botão apenas quando fores tu a segurar no ecrã.
+                    Certifica-te de que ninguém está a espreitar o ecrã!
                 </p>
-                <button onclick="revealVotingScreenForCurrentPlayer()" class="btn-party btn-gradient-pink w-full py-4 rounded-2xl font-black text-lg uppercase tracking-wide text-white">
-                    Sou eu! Ver Carta 👀
+                <button onclick="revealTurnForVoter()" class="btn-party btn-gradient-pink w-full py-4 rounded-2xl font-bold text-lg text-white">
+                    Sou eu, mostrar carta! 👀
                 </button>
             </div>
         </section>
 
         <!-- =========================================================
-             ECRÃ 6: RONDA ATIVA (CARTA + VOTAÇÃO)
+             ECRÃ 6: CARTA & VOTAÇÃO
         ========================================================= -->
-        <section id="screen-round" class="hidden animate-pop-in flex flex-col gap-5">
-            <!-- Carta de Pergunta Estilo Party Card -->
-            <div class="perspective-1000 w-full">
-                <div id="question-card-inner" class="card-inner relative w-full">
-                    <div class="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border-2 border-pink-500/70 rounded-3xl p-6 sm:p-7 shadow-[0_15px_35px_rgba(255,0,127,0.2)] relative overflow-hidden">
-                        <!-- Marca d'água decorativa -->
-                        <div class="absolute -right-4 -bottom-6 text-8xl opacity-5 pointer-events-none select-none">💩</div>
+        <section id="screen-voting" class="hidden animate-pop-in flex flex-col gap-4">
+            <!-- Carta da Pergunta -->
+            <div class="bg-gradient-to-br from-zinc-900 via-zinc-900 to-purple-950/40 border-2 border-pink-500/40 rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider mb-4 gap-2 flex-wrap">
+                    <span class="bg-pink-500/20 text-pink-300 border border-pink-500/30 px-3 py-1 rounded-full">
+                        Carta #<span id="card-number">1</span>
+                    </span>
+                    <span id="card-category-badge" class="bg-yellow-400/15 text-yellow-300 border border-yellow-400/30 px-2.5 py-1 rounded-full text-[11px]">
+                        🔥 Clássica
+                    </span>
+                    <span id="voter-indicator" class="text-cyan-400">A votar</span>
+                </div>
 
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="bg-pink-500/20 text-pink-400 border border-pink-500/30 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
-                                Carta #<span id="card-number">1</span>
-                            </span>
-                            <span id="card-category-badge" class="text-xs font-bold text-zinc-400">
-                                🔥 Clássica
-                            </span>
-                        </div>
+                <h2 id="question-text" class="font-display text-2xl sm:text-3xl font-bold text-white leading-snug min-h-[96px] flex items-center">
+                    Quem é o mais provável de...
+                </h2>
 
-                        <h2 id="question-text" class="font-display text-2xl sm:text-3xl font-bold leading-snug text-white min-h-[100px] flex items-center">
-                            Quem é o mais provável de ser preso por uma estupidez?
-                        </h2>
-
-                        <div class="mt-5 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
-                            <span>Amigos de Bosta</span>
-                            <span id="voter-indicator" class="font-bold text-cyan-400">A tua vez de votar</span>
-                        </div>
-                    </div>
+                <div class="mt-5 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500">
+                    <span>AMIGOS DE BOSTA</span>
+                    <span>+1 💩 para o mais votado</span>
                 </div>
             </div>
 
-            <!-- Área de Seleção de Voto -->
-            <div id="voting-area" class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 shadow-xl">
-                <h3 id="voting-instruction" class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-hand-pointer text-pink-500"></i>
-                    <span>Escolhe quem merece levar com esta:</span>
-                </h3>
-
-                <div id="vote-candidates-grid" class="grid grid-cols-2 gap-2.5">
-                    <!-- Botões dos jogadores gerados por JS -->
+            <!-- Grelha de Opções de Voto -->
+            <div id="voting-options-container" class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-4 sm:p-5 shadow-xl">
+                <p id="voting-instruction" class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3 text-center">
+                    Escolhe quem merece levar com esta:
+                </p>
+                <div id="voting-candidates-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- Botões de candidatos via JS -->
                 </div>
             </div>
 
@@ -470,6 +528,18 @@
                 </p>
                 <div id="online-voters-status" class="flex flex-wrap justify-center gap-2">
                     <!-- Badges de quem já votou -->
+                </div>
+            </div>
+
+            <!-- Barra de Reações & Emojis ao Vivo (Sala Online) -->
+            <div id="online-reactions-bar" class="hidden bg-zinc-900/80 border border-zinc-800 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 px-1.5 hidden sm:inline">Reagir:</span>
+                <div class="flex items-center justify-around flex-1 gap-1">
+                    <button type="button" onclick="sendLiveReaction('😂')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-xl py-1.5 px-2.5 text-lg transition">😂</button>
+                    <button type="button" onclick="sendLiveReaction('💀')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-xl py-1.5 px-2.5 text-lg transition">💀</button>
+                    <button type="button" onclick="sendLiveReaction('🧢')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-xl py-1.5 px-2.5 text-lg transition">🧢</button>
+                    <button type="button" onclick="sendLiveReaction('🔥')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-xl py-1.5 px-2.5 text-lg transition">🔥</button>
+                    <button type="button" onclick="sendLiveReaction('💩')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded-xl py-1.5 px-2.5 text-lg transition">💩</button>
                 </div>
             </div>
         </section>
@@ -487,14 +557,35 @@
                     "Quem seria o primeiro a morrer num filme de terror?"
                 </p>
 
-                <!-- Vencedor(es) da Ronda -->
+                <!-- Vencedor(es) da Ronda / Desempate Cara ou Coroa -->
                 <div id="round-winner-box" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 mb-5">
-                    <div class="text-4xl mb-1">💩👑</div>
+                    <div id="round-winner-icon" class="text-4xl mb-1">💩👑</div>
                     <div id="round-winner-names" class="font-display text-2xl sm:text-3xl font-black text-yellow-400 neon-text-yellow">
                         Nome do Vencedor
                     </div>
-                    <div class="text-xs font-bold text-pink-400 mt-1">
+                    <div id="round-winner-sub" class="text-xs font-bold text-pink-400 mt-1">
                         +1 Ponto de Bosta atribuído!
+                    </div>
+
+                    <!-- Área de Cara ou Coroa em caso de empate -->
+                    <div id="tiebreaker-coin-area" class="hidden mt-4 pt-4 border-t border-zinc-800/90">
+                        <p class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                            ⚖️ Empate! Escolham Cara ou Coroa:
+                        </p>
+                        <div class="flex items-center justify-center gap-4 my-2">
+                            <div id="coin-visual" class="w-16 h-16 rounded-full bg-gradient-to-br from-yellow-300 via-amber-400 to-yellow-600 border-4 border-yellow-100 text-zinc-950 font-display font-black text-xs flex items-center justify-center shadow-lg select-none">
+                                CARA
+                            </div>
+                        </div>
+                        <div id="coin-choice-buttons" class="grid grid-cols-2 gap-2 mt-3">
+                            <button type="button" onclick="pickCoinSide('CARA')" class="btn-party bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400 text-amber-200 font-bold py-2.5 px-3 rounded-xl text-xs">
+                                🪙 Escolher CARA
+                            </button>
+                            <button type="button" onclick="pickCoinSide('COROA')" class="btn-party bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-400 text-cyan-200 font-bold py-2.5 px-3 rounded-xl text-xs">
+                                👑 Escolher COROA
+                            </button>
+                        </div>
+                        <p id="coin-status-text" class="text-[11px] text-zinc-400 mt-2"></p>
                     </div>
                 </div>
 
@@ -513,288 +604,269 @@
         </section>
 
         <!-- =========================================================
-             ECRÃ 8: FIM DE JOGO (CAMPEÃO DE MERDA)
+             ECRÃ 8: FIM DE JOGO / CAMPEÃO DE BOSTA
         ========================================================= -->
-        <section id="screen-gameover" class="hidden animate-pop-in flex flex-col items-center text-center my-auto">
-            <div class="w-full bg-zinc-900/95 border-2 border-pink-500 rounded-3xl p-7 shadow-2xl">
-                <div class="text-6xl mb-3 animate-bounce">🏆💩</div>
-                <span class="bg-pink-600 text-white text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full">
-                    Título Oficial Atribuído
+        <section id="screen-gameover" class="hidden animate-pop-in text-center flex flex-col gap-5">
+            <div class="bg-gradient-to-b from-zinc-900 to-zinc-950 border-2 border-pink-500/60 rounded-3xl p-7 shadow-2xl">
+                <div class="text-6xl mb-2">🏆💩</div>
+                <span class="text-xs font-black uppercase tracking-widest text-pink-400">
+                    Grande Vencedor da Noite
                 </span>
-
-                <h2 class="text-lg text-zinc-300 font-semibold mt-4">O Maior Amigo de Bosta é:</h2>
-                <div id="champion-name" class="font-display text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-500 to-cyan-400 my-2 py-1">
-                    VENCEDOR
-                </div>
-                <p class="text-sm text-zinc-400 mb-6">
-                    Parabéns (ou não), atingiste os <span id="champion-score" class="text-white font-bold">5</span> pontos de bosta!
+                <h2 id="champion-name" class="font-display text-3xl sm:text-4xl font-black text-white mt-1">
+                    Campeão
+                </h2>
+                <p id="champion-score" class="text-yellow-400 font-bold text-lg mt-1">
+                    5 Pontos de Bosta
                 </p>
 
-                <!-- Pódio / Classificação Final -->
-                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 mb-6 text-left">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Classificação Final</h3>
-                    <div id="final-leaderboard" class="space-y-2">
-                        <!-- Lista final -->
-                    </div>
+                <!-- Classificação Final -->
+                <div id="final-leaderboard" class="mt-6 text-left space-y-2 bg-zinc-950/80 border border-zinc-800/80 rounded-2xl p-4">
+                    <!-- Preenchido via JS -->
                 </div>
+            </div>
 
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <button id="btn-play-again" onclick="restartGame()" class="btn-party btn-gradient-pink flex-1 py-3.5 rounded-xl font-black text-white uppercase tracking-wide">
-                        Jogar Outra Vez 🔄
-                    </button>
-                    <button onclick="returnToMainMenu()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold py-3.5 px-5 rounded-xl transition">
-                        Menu Inicial
-                    </button>
-                </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="btn-play-again" onclick="restartGame()" class="btn-party btn-gradient-pink py-4 px-5 rounded-2xl font-bold text-white">
+                    🔄 Jogar Novamente
+                </button>
+                <button onclick="goHome()" class="btn-party bg-zinc-800 hover:bg-zinc-700 py-4 px-5 rounded-2xl font-bold text-zinc-200">
+                    🏠 Menu Principal
+                </button>
             </div>
         </section>
 
     </main>
 
     <!-- =========================================================
-         MODAL: PLACAR EM TEMPO REAL
+         MODAL: PLACAR RÁPIDO DURANTE O JOGO
     ========================================================= -->
-    <div id="modal-scoreboard" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-md p-6 animate-pop-in">
+    <div id="modal-scoreboard" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-md p-6 shadow-2xl animate-pop-in">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="font-display text-xl font-bold flex items-center gap-2">
-                    <span>📊</span> Classificação
-                </h3>
+                <h3 class="font-display text-xl font-bold text-yellow-400">💩 Placar Atual</h3>
                 <button onclick="toggleScoreboardModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <p class="text-xs text-zinc-400 mb-4">
-                Objetivo: Primeiro a chegar aos <strong id="modal-target-score" class="text-yellow-400">5 💩</strong> ganha o título!
-            </p>
-            <div id="modal-scoreboard-list" class="space-y-2.5 max-h-72 overflow-y-auto">
+            <p class="text-xs text-zinc-400 mb-3">Meta para vencer: <strong id="modal-target-score" class="text-white">5 💩</strong></p>
+            <div id="modal-scoreboard-list" class="space-y-2 max-h-72 overflow-y-auto">
                 <!-- Preenchido via JS -->
             </div>
         </div>
     </div>
 
     <!-- =========================================================
-         MODAL: GERIR BARALHO & CARTAS PERSONALIZADAS
+         MODAL: CARTAS PERSONALIZADAS
     ========================================================= -->
-    <div id="modal-custom-cards" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-md p-6 animate-pop-in flex flex-col max-h-[85vh]">
+    <div id="modal-custom-cards" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-lg p-6 shadow-2xl animate-pop-in flex flex-col max-h-[88vh]">
             <div class="flex items-center justify-between mb-3">
-                <h3 class="font-display text-xl font-bold flex items-center gap-2">
-                    <span>🃏</span> Baralho de Cartas
-                </h3>
+                <h3 class="font-display text-xl font-bold text-yellow-400">✨ Baralho & Cartas Personalizadas</h3>
                 <button onclick="closeCustomCardsModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <p class="text-xs text-zinc-400 mb-4">
-                O jogo inclui <strong class="text-white" id="default-cards-count">60</strong> cartas em PT-PT. Adiciona as tuas próprias piadas internas do grupo!
+                O jogo inclui <strong class="text-white" id="default-cards-count">60</strong> cartas categorizadas em PT-PT. Filtra por categoria ou adiciona as tuas próprias piadas internas!
             </p>
 
+            <div class="mb-3">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1.5">Categoria Ativa do Baralho</label>
+                <select id="modal-category-select" onchange="setSelectedCategory(this.value)" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs font-bold text-white outline-none">
+                    <option value="all">🎲 Todas as Categorias (Mistura)</option>
+                    <option value="classica">🔥 Clássica</option>
+                    <option value="picante">🌶️ Picante / +18</option>
+                    <option value="copos">🍻 Noite de Copos</option>
+                    <option value="personalizada">✨ Só Cartas Personalizadas</option>
+                </select>
+            </div>
+
             <form onsubmit="addCustomCard(event)" class="flex flex-col gap-2 mb-4">
+                <div class="flex gap-2">
+                    <select id="custom-card-category" class="bg-zinc-950 border border-zinc-700 rounded-xl px-2.5 py-2 text-xs font-bold text-zinc-200 outline-none">
+                        <option value="classica">🔥 Clássica</option>
+                        <option value="picante">🌶️ +18</option>
+                        <option value="copos">🍻 Copos</option>
+                    </select>
+                    <span class="text-[11px] text-zinc-500 flex items-center">Categoria da nova carta</span>
+                </div>
                 <textarea id="custom-card-input" rows="2" maxlength="140" placeholder="Ex: Quem é o mais provável de fingir que está doente para não pagar o jantar?" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl p-3 text-sm text-white placeholder-zinc-500 outline-none resize-none"></textarea>
                 <button type="submit" class="btn-party btn-gradient-yellow py-2.5 rounded-xl font-bold text-sm uppercase tracking-wider">
                     + Adicionar Carta ao Baralho
                 </button>
             </form>
 
-            <div class="text-xs font-bold uppercase text-zinc-400 mb-2 flex justify-between">
-                <span>As Tuas Cartas Personalizadas</span>
-                <span id="custom-cards-counter" class="text-yellow-400">0</span>
+            <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
+                As Tuas Cartas (<span id="custom-cards-counter">0</span>)
             </div>
-
-            <div id="custom-cards-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
-                <div class="text-center text-xs text-zinc-500 py-6">Ainda não criaste cartas personalizadas.</div>
+            <div id="custom-cards-list" class="space-y-2 overflow-y-auto flex-1 pr-1">
+                <!-- Lista de cartas personalizadas -->
             </div>
         </div>
     </div>
 
-    <!-- =========================================================
-         MODAL: CONFIRMAÇÃO SAIR DO JOGO
-    ========================================================= -->
-    <div id="modal-confirm-quit" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-sm p-6 text-center animate-pop-in">
-            <div class="text-4xl mb-2">🚪</div>
-            <h3 class="font-display text-xl font-bold mb-2">Sair da Partida?</h3>
-            <p class="text-xs text-zinc-400 mb-6">Se saíres agora, o progresso desta partida será perdido.</p>
-            <div class="flex gap-3">
-                <button onclick="closeQuitModal()" class="flex-1 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-sm">Cancelar</button>
-                <button onclick="executeQuitGame()" class="flex-1 py-3 rounded-xl bg-pink-600 hover:bg-pink-500 font-bold text-sm text-white">Sair Mesmo</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =========================================================
-         SCRIPT PRINCIPAL (LÓGICA DO JOGO + FIREBASE + ÁUDIO)
-    ========================================================= -->
     <script>
         // =========================================================================
-        // 0. CONFIGURAÇÃO DO FIREBASE REALTIME DATABASE (MODO ONLINE)
+        // 1. BARALHO CATEGORIZADO EM PORTUGUÊS DE PORTUGAL (60 CARTAS)
         // =========================================================================
-        const FIREBASE_DB_URL = "https://amigos-de-bosta-default-rtdb.europe-west1.firebasedatabase.app/";
-        const CLEAN_DB_URL = FIREBASE_DB_URL.replace(/\/+$/, "");
+        const CATEGORY_META = {
+            all: { label: '🎲 Todas as Categorias', short: '🎲 Mistura' },
+            classica: { label: '🔥 Clássica', short: '🔥 Clássica' },
+            picante: { label: '🌶️ Picante / +18', short: '🌶️ +18' },
+            copos: { label: '🍻 Noite de Copos', short: '🍻 Copos' },
+            personalizada: { label: '✨ Personalizada', short: '✨ Custom' }
+        };
 
-        // =========================================================================
-        // 1. BARALHO EXTENSO EM PORTUGUÊS DE PORTUGAL (60 CARTAS HILARIANTES)
-        // =========================================================================
-        const DEFAULT_CARDS = [
-            "Quem é o mais provável de ser preso por uma estupidez?",
-            "Quem é o mais provável de esquecer o aniversário do próprio parceiro(a)?",
-            "Quem seria o primeiro a morrer num filme de terror?",
-            "Quem é o mais provável de gastar o ordenado todo numa noite de copos?",
-            "Quem é o mais provável de mandar mensagem ao ex às 3 da manhã?",
-            "Quem é o mais provável de fingir que está doente para não ir trabalhar?",
-            "Quem é o mais provável de ser expulso de uma discoteca?",
-            "Quem é o mais provável de casar por dinheiro?",
-            "Quem é o pior condutor deste grupo?",
-            "Quem é o mais provável de cair num esquema de pirâmide ou criptomoedas?",
-            "Quem é o mais provável de desaparecer numa saída à noite sem avisar ninguém?",
-            "Quem é o mais provável de chorar a ver um anúncio de televisão?",
-            "Quem é o mais forreta quando chega a hora de dividir a conta?",
-            "Quem é o mais provável de ir parar às urgências por algo ridículo?",
-            "Quem é o mais provável de trair o grupo por uma cara bonita?",
-            "Quem é o mais provável de se apaixonar no primeiro encontro?",
-            "Quem é o mais provável de mentir no currículo e conseguir o emprego?",
-            "Quem é o mais provável de ficar rico sem fazer nenhum?",
-            "Quem é o mais provável de ser cancelado nas redes sociais?",
-            "Quem é o mais provável de adormecer a meio de uma festa?",
-            "Quem é o mais dramático quando apanha uma simples constipação?",
-            "Quem é o mais provável de levar uma tampa em público?",
-            "Quem é o mais provável de partir o telemóvel na primeira semana de compra?",
-            "Quem é o mais provável de fazer uma tatuagem horrível numa viagem?",
-            "Quem é o mais provável de ser apanhado a falar sozinho na rua?",
-            "Quem é o mais provável de chegar 1 hora atrasado a um compromisso importante?",
-            "Quem é o mais provável de sobreviver a um apocalipse zombie?",
-            "Quem é o mais provável de comer comida que caiu ao chão?",
-            "Quem é o mais provável de se meter numa briga sem motivo?",
-            "Quem é o mais provável de virar influencer de sucesso?",
-            "Quem é o mais provável de perder o passaporte no aeroporto?",
-            "Quem é o mais provável de fazer xixi na piscina?",
-            "Quem é o mais provável de ser enganado por um e-mail de spam?",
-            "Quem é o mais provável de ter um filho por acidente?",
-            "Quem é o mais provável de desistir do ginásio na primeira semana?",
-            "Quem é o mais provável de contar um segredo 5 minutos depois de prometer guardar?",
-            "Quem é o mais provável de aparecer nas notícias por algo embaraçoso?",
-            "Quem é o mais provável de se perder com o GPS ligado?",
-            "Quem é o mais provável de recusar pagar uma rodada?",
-            "Quem é o mais provável de criar uma conta falsa para espiar alguém?",
-            "Quem é o mais provável de deixar a loiça por lavar durante uma semana?",
-            "Quem é o mais provável de pedir dinheiro emprestado e nunca devolver?",
-            "Quem é o mais provável de chorar quando leva uma multa de trânsito?",
-            "Quem é o mais provável de ir trabalhar de ressaca brutal?",
-            "Quem é o mais provável de ser expulso de um grupo de WhatsApp?",
-            "Quem é o mais provável de levar marmita para um casamento?",
-            "Quem é o mais provável de adormecer no cinema?",
-            "Quem é o mais provável de se gabar de algo que nunca fez?",
-            "Quem é o mais provável de ficar sem bateria nos momentos mais críticos?",
-            "Quem é o mais provável de mandar um áudio de 5 minutos?",
-            "Quem é o mais provável de se envolver com alguém do trabalho?",
-            "Quem é o mais provável de ter o histórico de pesquisa mais duvidoso?",
-            "Quem é o mais provável de reclamar com o empregado de mesa?",
-            "Quem é o mais provável de entrar num reality show?",
-            "Quem é o mais provável de fugir sem pagar a conta num restaurante?",
-            "Quem é o mais provável de chorar de rir num momento sério?",
-            "Quem é o mais provável de esquecer onde estacionou o carro?",
-            "Quem é o mais provável de viver com os pais até aos 40 anos?",
-            "Quem é o mais provável de dar um conselho péssimo de relação?",
-            "Quem merece mesmo o título de Maior Amigo de Bosta?"
+        const DEFAULT_CARDS_DATA = [
+            { text: "Quem é o mais provável de ser preso por uma estupidez?", category: "classica" },
+            { text: "Quem é o mais provável de esquecer o aniversário do próprio parceiro(a)?", category: "picante" },
+            { text: "Quem seria o primeiro a morrer num filme de terror?", category: "classica" },
+            { text: "Quem é o mais provável de gastar o ordenado todo numa noite de copos?", category: "copos" },
+            { text: "Quem é o mais provável de mandar mensagem ao ex às 3 da manhã?", category: "picante" },
+            { text: "Quem é o mais provável de fingir que está doente para não ir trabalhar?", category: "classica" },
+            { text: "Quem é o mais provável de ser expulso de uma discoteca?", category: "copos" },
+            { text: "Quem é o mais provável de casar por dinheiro?", category: "picante" },
+            { text: "Quem é o pior condutor deste grupo?", category: "classica" },
+            { text: "Quem é o mais provável de cair num esquema de pirâmide ou criptomoedas?", category: "classica" },
+            { text: "Quem é o mais provável de desaparecer numa saída à noite sem avisar ninguém?", category: "copos" },
+            { text: "Quem é o mais provável de chorar a ver um anúncio de televisão?", category: "classica" },
+            { text: "Quem é o mais forreta quando chega a hora de dividir a conta?", category: "copos" },
+            { text: "Quem é o mais provável de ir parar às urgências por algo ridículo?", category: "copos" },
+            { text: "Quem é o mais provável de trair o grupo por uma cara bonita?", category: "picante" },
+            { text: "Quem é o mais provável de se apaixonar no primeiro encontro?", category: "picante" },
+            { text: "Quem é o mais provável de mentir no currículo e conseguir o emprego?", category: "classica" },
+            { text: "Quem é o mais provável de ficar rico sem fazer nenhum?", category: "classica" },
+            { text: "Quem é o mais provável de ser cancelado nas redes sociais?", category: "picante" },
+            { text: "Quem é o mais provável de adormecer a meio de uma festa?", category: "copos" },
+            { text: "Quem é o mais dramático quando apanha uma simples constipação?", category: "classica" },
+            { text: "Quem é o mais provável de levar uma tampa em público?", category: "picante" },
+            { text: "Quem é o mais provável de partir o telemóvel na primeira semana de compra?", category: "classica" },
+            { text: "Quem é o mais provável de fazer uma tatuagem horrível numa viagem?", category: "copos" },
+            { text: "Quem é o mais provável de ser apanhado a falar sozinho na rua?", category: "classica" },
+            { text: "Quem é o mais provável de chegar 1 hora atrasado a um compromisso importante?", category: "classica" },
+            { text: "Quem é o mais provável de sobreviver a um apocalipse zombie?", category: "classica" },
+            { text: "Quem é o mais provável de comer comida que caiu ao chão?", category: "copos" },
+            { text: "Quem é o mais provável de se meter numa briga sem motivo?", category: "copos" },
+            { text: "Quem é o mais provável de virar influencer de sucesso?", category: "classica" },
+            { text: "Quem é o mais provável de perder o passaporte no aeroporto?", category: "classica" },
+            { text: "Quem é o mais provável de fazer xixi na piscina?", category: "picante" },
+            { text: "Quem é o mais provável de ser enganado por um e-mail de spam?", category: "classica" },
+            { text: "Quem é o mais provável de ter um filho por acidente?", category: "picante" },
+            { text: "Quem é o mais provável de desistir do ginásio na primeira semana?", category: "classica" },
+            { text: "Quem é o mais provável de contar um segredo 5 minutos depois de prometer guardar?", category: "picante" },
+            { text: "Quem é o mais provável de aparecer nas notícias por algo embaraçoso?", category: "copos" },
+            { text: "Quem é o mais provável de se perder com o GPS ligado?", category: "classica" },
+            { text: "Quem é o mais provável de recusar pagar uma rodada?", category: "copos" },
+            { text: "Quem é o mais provável de criar uma conta falsa para espiar alguém?", category: "picante" },
+            { text: "Quem é o mais provável de deixar a loiça por lavar durante uma semana?", category: "classica" },
+            { text: "Quem é o mais provável de pedir dinheiro emprestado e nunca devolver?", category: "classica" },
+            { text: "Quem é o mais provável de chorar quando leva uma multa de trânsito?", category: "classica" },
+            { text: "Quem é o mais provável de ir trabalhar de ressaca brutal?", category: "copos" },
+            { text: "Quem é o mais provável de ser expulso de um grupo de WhatsApp?", category: "classica" },
+            { text: "Quem é o mais provável de levar marmita para um casamento?", category: "classica" },
+            { text: "Quem é o mais provável de adormecer no cinema?", category: "classica" },
+            { text: "Quem é o mais provável de se gabar de algo que nunca fez?", category: "picante" },
+            { text: "Quem é o mais provável de ficar sem bateria nos momentos mais críticos?", category: "classica" },
+            { text: "Quem é o mais provável de mandar um áudio de 5 minutos?", category: "classica" },
+            { text: "Quem é o mais provável de se envolver com alguém do trabalho?", category: "picante" },
+            { text: "Quem é o mais provável de ter o histórico de pesquisa mais duvidoso?", category: "picante" },
+            { text: "Quem é o mais provável de reclamar com o empregado de mesa?", category: "classica" },
+            { text: "Quem é o mais provável de entrar num reality show?", category: "picante" },
+            { text: "Quem é o mais provável de fugir sem pagar a conta num restaurante?", category: "copos" },
+            { text: "Quem é o mais provável de chorar de rir num momento sério?", category: "classica" },
+            { text: "Quem é o mais provável de esquecer onde estacionou o carro?", category: "classica" },
+            { text: "Quem é o mais provável de viver com os pais até aos 40 anos?", category: "classica" },
+            { text: "Quem é o mais provável de dar um conselho péssimo de relação?", category: "picante" },
+            { text: "Quem merece mesmo o título de Maior Amigo de Bosta?", category: "copos" }
         ];
 
-        // =========================================================================
-        // 2. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
-        // =========================================================================
-        let soundEnabled = true;
-        let audioCtx = null;
-
-        function getAudioContext() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) audioCtx = new AudioContextClass();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            return audioCtx;
+        function getRankTitle(score = 0) {
+            if (score <= 0) return { label: "Anjinho Inocente", badge: "😇" };
+            if (score <= 2) return { label: "Aprendiz de Bosta", badge: "🌱" };
+            if (score <= 4) return { label: "Bosta em Ascensão", badge: "💩" };
+            if (score <= 7) return { label: "Bosta de Elite", badge: "🔥" };
+            return { label: "Lenda Absoluta da Bosta", badge: "👑💩" };
         }
 
-        function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12, delay = 0) {
-            if (!soundEnabled) return;
-            try {
-                const ctx = getAudioContext();
+        // =========================================================================
+        // 2. EFEITOS SONOROS SINTETIZADOS (WEB AUDIO API)
+        // =========================================================================
+        const SoundEngine = {
+            enabled: true,
+            ctx: null,
+            ensureCtx() {
+                if (!this.enabled) return null;
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+                return this.ctx;
+            },
+            playTone(freq, duration, type = 'sine', delay = 0, gainVal = 0.12) {
+                const ctx = this.ensureCtx();
                 if (!ctx) return;
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = type;
                 osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-                gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + delay + 0.02);
                 gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
                 osc.connect(gain);
                 gain.connect(ctx.destination);
                 osc.start(ctx.currentTime + delay);
-                osc.stop(ctx.currentTime + delay + duration);
-            } catch (e) {
-                // Ignora bloqueios de áudio antes de interação
-            }
-        }
-
-        const sfx = {
-            click: () => playTone(520, 'triangle', 0.08, 0.1),
-            pop: () => {
-                playTone(440, 'sine', 0.09, 0.12, 0);
-                playTone(660, 'sine', 0.12, 0.12, 0.06);
+                osc.stop(ctx.currentTime + delay + duration + 0.02);
             },
-            vote: () => {
-                playTone(587.33, 'triangle', 0.1, 0.14, 0);
-                playTone(880, 'triangle', 0.16, 0.14, 0.07);
+            click() { this.playTone(520, 0.07, 'triangle', 0, 0.08); },
+            pop() { this.playTone(340, 0.09, 'sine', 0, 0.12); this.playTone(680, 0.09, 'sine', 0.05, 0.1); },
+            vote() { this.playTone(440, 0.08, 'triangle', 0, 0.1); this.playTone(587.33, 0.12, 'triangle', 0.06, 0.1); },
+            reveal() {
+                this.playTone(392.0, 0.14, 'sawtooth', 0, 0.08);
+                this.playTone(523.25, 0.14, 'sawtooth', 0.11, 0.08);
+                this.playTone(659.25, 0.28, 'triangle', 0.22, 0.12);
             },
-            reveal: () => {
-                playTone(330, 'sawtooth', 0.12, 0.1, 0);
-                playTone(440, 'sawtooth', 0.12, 0.1, 0.1);
-                playTone(659.25, 'triangle', 0.3, 0.16, 0.2);
-            },
-            win: () => {
-                [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-                    playTone(f, 'triangle', 0.25, 0.15, idx * 0.11);
-                });
+            win() {
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((n, idx) => this.playTone(n, 0.22, 'triangle', idx * 0.11, 0.12));
             }
         };
+
+        const sfx = SoundEngine;
 
         window.toggleSound = function() {
-            soundEnabled = !soundEnabled;
+            sfx.enabled = !sfx.enabled;
             const icon = document.getElementById('sound-icon');
-            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-zinc-500';
-            if (soundEnabled) sfx.click();
+            icon.className = sfx.enabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-zinc-500';
+            if (sfx.enabled) sfx.pop();
+            showToast(sfx.enabled ? "Sons ligados 🔊" : "Sons desligados 🔇", "info");
         };
 
         // =========================================================================
-        // 3. ESTADO GLOBAL DO JOGO & FIREBASE REALTIME DATABASE
+        // 3. ESTADO GLOBAL DA APLICAÇÃO
         // =========================================================================
-        let firebaseReady = false;
-        let roomPollInterval = null;
-        let lastRoomSnapshotJson = '';
-
-        function getOrCreatePlayerId() {
-            let pid = sessionStorage.getItem('adb_player_id');
-            if (!pid) {
-                pid = 'plr_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
-                sessionStorage.setItem('adb_player_id', pid);
-            }
-            return pid;
-        }
-
         const state = {
             mode: null, // 'local' | 'online'
-            customCards: [],
+            selectedCategory: 'all', // 'all' | 'classica' | 'picante' | 'copos' | 'personalizada'
+            customCards: [], // { text, category }
             deck: [],
-            usedCardIndices: [],
             currentCardText: '',
+            currentCardCategory: 'classica',
             roundNumber: 1,
             targetScore: 5,
+            maxPlayers: 12,
             // Estado Local
             localPlayers: [], // { id, name, score }
             localVoteMode: 'secret', // 'secret' | 'group'
             currentVoterIndex: 0,
             roundVotes: {}, // { voterId: targetId }
+            localTiedIds: [],
+            localTieResolved: false,
+            localChosenSide: null,
+            lastSeenReactionKey: '',
             // Estado Online
             roomCode: null,
             isHost: false,
@@ -802,100 +874,86 @@
             onlineRoomData: null
         };
 
-        // Validar ligação ao Firebase Realtime Database via REST API
-        async function initFirebase() {
-            if (!CLEAN_DB_URL || !CLEAN_DB_URL.startsWith('https://')) {
-                firebaseReady = false;
-                return false;
-            }
+        function getOrCreatePlayerId() {
             try {
-                const res = await fetch(`${CLEAN_DB_URL}/amigos_rooms/ping.json`);
-                firebaseReady = res.ok;
-                return firebaseReady;
-            } catch (err) {
-                console.warn("Firebase Realtime Database indisponível:", err);
-                firebaseReady = false;
-                return false;
+                let id = sessionStorage.getItem('adb_player_id');
+                if (!id) {
+                    id = 'p_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+                    sessionStorage.setItem('adb_player_id', id);
+                }
+                return id;
+            } catch (e) {
+                return 'p_' + Math.random().toString(36).substring(2, 10);
             }
         }
 
-        async function rtdbGet(path) {
-            const res = await fetch(`${CLEAN_DB_URL}/${path}.json`);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return await res.json();
-        }
-
-        async function rtdbPut(path, data) {
-            const res = await fetch(`${CLEAN_DB_URL}/${path}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return await res.json();
-        }
-
-        async function rtdbPatch(path, data) {
-            const res = await fetch(`${CLEAN_DB_URL}/${path}.json`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return await res.json();
-        }
-
         // =========================================================================
-        // 4. UTILITÁRIOS DE UI & NAVEGAÇÃO
+        // 4. UTILITÁRIOS DE INTERFACE & NAVEGAÇÃO
         // =========================================================================
-        const SCREENS = [
+        const ALL_SCREENS = [
             'screen-home',
             'screen-local-setup',
             'screen-online-lobby',
             'screen-online-waiting',
             'screen-pass-phone',
-            'screen-round',
+            'screen-voting',
             'screen-reveal',
             'screen-gameover'
         ];
 
         function showScreen(screenId) {
-            SCREENS.forEach(id => {
+            ALL_SCREENS.forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.classList.add('hidden');
+                if (el) {
+                    if (id === screenId) {
+                        el.classList.remove('hidden');
+                        el.classList.remove('animate-pop-in');
+                        void el.offsetWidth;
+                        el.classList.add('animate-pop-in');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
             });
-            const target = document.getElementById(screenId);
-            if (target) target.classList.remove('hidden');
 
-            const isHome = screenId === 'screen-home';
-            const inGame = ['screen-pass-phone', 'screen-round', 'screen-reveal', 'screen-gameover'].includes(screenId);
-            document.getElementById('btn-home').classList.toggle('hidden', isHome);
-            document.getElementById('btn-scoreboard-toggle').classList.toggle('hidden', !inGame);
-            document.getElementById('header-room-badge').classList.toggle('hidden', state.mode !== 'online' || isHome || screenId === 'screen-online-lobby');
+            const headerInfo = document.getElementById('header-game-info');
+            const inActiveGame = ['screen-pass-phone', 'screen-voting', 'screen-reveal'].includes(screenId);
+            if (inActiveGame) {
+                headerInfo.classList.remove('hidden');
+                headerInfo.classList.add('flex');
+            } else {
+                headerInfo.classList.add('hidden');
+                headerInfo.classList.remove('flex');
+            }
         }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const colors = {
-                info: 'bg-zinc-900 border-cyan-400 text-white',
-                error: 'bg-red-950/95 border-red-500 text-red-100',
-                success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100'
+                info: 'bg-zinc-900 border-cyan-400/60 text-cyan-200',
+                success: 'bg-zinc-900 border-emerald-400/60 text-emerald-200',
+                error: 'bg-zinc-900 border-rose-500/70 text-rose-200'
             };
-            toast.className = `pointer-events-auto border-l-4 ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold animate-pop-in flex items-center justify-between`;
-            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            toast.className = `animate-pop-in border ${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold text-center backdrop-blur-md`;
+            toast.textContent = message;
             container.appendChild(toast);
+
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 3000);
+                toast.style.transform = 'translateY(-8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2600);
         }
 
         function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
         function shuffleArray(arr) {
@@ -907,61 +965,79 @@
             return copy;
         }
 
-        function buildFullDeck() {
-            return shuffleArray([...DEFAULT_CARDS, ...state.customCards]);
+        function buildFullDeck(categoryFilter = state.selectedCategory, extraRoomCards = []) {
+            const normalizedCustom = state.customCards.map(c =>
+                typeof c === 'string' ? { text: c, category: 'personalizada' } : { text: c.text, category: c.category || 'personalizada' }
+            );
+            const normalizedRoom = (Array.isArray(extraRoomCards) ? extraRoomCards : []).map(c =>
+                typeof c === 'string' ? { text: c, category: 'personalizada' } : { text: c.text, category: c.category || 'personalizada' }
+            );
+            const allCustom = [...normalizedCustom, ...normalizedRoom];
+
+            let pool = [];
+            if (categoryFilter === 'personalizada') {
+                pool = allCustom.length > 0 ? allCustom : DEFAULT_CARDS_DATA;
+            } else if (categoryFilter === 'all') {
+                pool = [...DEFAULT_CARDS_DATA, ...allCustom];
+            } else {
+                const filteredDefault = DEFAULT_CARDS_DATA.filter(c => c.category === categoryFilter);
+                const filteredCustom = allCustom.filter(c => c.category === categoryFilter);
+                pool = [...filteredDefault, ...filteredCustom];
+                if (pool.length === 0) pool = [...DEFAULT_CARDS_DATA, ...allCustom];
+            }
+            return shuffleArray(pool);
         }
 
-        window.copyRoomCode = function() {
+        window.setSelectedCategory = function(cat) {
+            state.selectedCategory = cat || 'all';
+            const locSel = document.getElementById('local-category-select');
+            const modSel = document.getElementById('modal-category-select');
+            if (locSel) locSel.value = state.selectedCategory;
+            if (modSel) modSel.value = state.selectedCategory;
+        };
+
+        window.shareRoomLink = function() {
             if (!state.roomCode) return;
+            const url = new URL(window.location.href);
+            url.searchParams.set('sala', state.roomCode);
+            const shareUrl = url.toString();
             const tempInput = document.createElement('input');
-            tempInput.value = state.roomCode;
+            tempInput.value = shareUrl;
             document.body.appendChild(tempInput);
             tempInput.select();
             try {
                 document.execCommand('copy');
-                showToast(`Código ${state.roomCode} copiado!`, 'success');
+                showToast(`Link da sala ${state.roomCode} copiado!`, 'success');
                 sfx.pop();
             } catch (e) {
-                showToast(`Código da sala: ${state.roomCode}`, 'info');
+                showToast(shareUrl, 'info');
             }
             document.body.removeChild(tempInput);
         };
 
-        window.confirmQuitGame = function() {
+        window.goHome = function() {
             sfx.click();
-            document.getElementById('modal-confirm-quit').classList.remove('hidden');
-        };
-
-        window.closeQuitModal = function() {
-            sfx.click();
-            document.getElementById('modal-confirm-quit').classList.add('hidden');
-        };
-
-        window.executeQuitGame = function() {
-            sfx.click();
-            document.getElementById('modal-confirm-quit').classList.add('hidden');
-            returnToMainMenu();
-        };
-
-        window.returnToMainMenu = function() {
-            if (roomPollInterval) {
-                clearInterval(roomPollInterval);
-                roomPollInterval = null;
-            }
-            lastRoomSnapshotJson = '';
+            stopOnlinePolling();
             state.mode = null;
             state.roomCode = null;
+            state.isHost = false;
             state.onlineRoomData = null;
+            document.getElementById('online-reactions-bar').classList.add('hidden');
             showScreen('screen-home');
         };
 
         // =========================================================================
-        // 5. GESTÃO DE BARALHO & CARTAS PERSONALIZADAS
+        // 5. GESTÃO DE CARTAS PERSONALIZADAS (LOCALSTORAGE)
         // =========================================================================
         function loadCustomCards() {
             try {
                 const saved = localStorage.getItem('adb_custom_cards');
-                if (saved) state.customCards = JSON.parse(saved);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.customCards = Array.isArray(parsed)
+                        ? parsed.map(item => typeof item === 'string' ? { text: item, category: 'personalizada' } : item)
+                        : [];
+                }
             } catch (e) {
                 state.customCards = [];
             }
@@ -976,17 +1052,18 @@
         }
 
         function updateDeckBadges() {
-            const total = DEFAULT_CARDS.length + state.customCards.length;
+            const total = DEFAULT_CARDS_DATA.length + state.customCards.length;
             const badge = document.getElementById('deck-count-badge');
             const defBadge = document.getElementById('default-cards-count');
             const custCounter = document.getElementById('custom-cards-counter');
             if (badge) badge.textContent = total;
-            if (defBadge) defBadge.textContent = DEFAULT_CARDS.length;
+            if (defBadge) defBadge.textContent = DEFAULT_CARDS_DATA.length;
             if (custCounter) custCounter.textContent = state.customCards.length;
         }
 
         window.openCustomCardsModal = function() {
             sfx.click();
+            setSelectedCategory(state.selectedCategory);
             renderCustomCardsList();
             document.getElementById('modal-custom-cards').classList.remove('hidden');
         };
@@ -999,9 +1076,11 @@
         window.addCustomCard = function(e) {
             e.preventDefault();
             const input = document.getElementById('custom-card-input');
+            const catSelect = document.getElementById('custom-card-category');
             const text = input.value.trim();
+            const category = catSelect ? catSelect.value : 'classica';
             if (!text) return;
-            state.customCards.unshift(text);
+            state.customCards.unshift({ text, category });
             saveCustomCards();
             input.value = '';
             renderCustomCardsList();
@@ -1022,22 +1101,31 @@
                 list.innerHTML = `<div class="text-center text-xs text-zinc-500 py-6">Ainda não criaste cartas personalizadas.</div>`;
                 return;
             }
-            list.innerHTML = state.customCards.map((card, idx) => `
+            list.innerHTML = state.customCards.map((card, idx) => {
+                const text = typeof card === 'string' ? card : card.text;
+                const cat = typeof card === 'string' ? 'personalizada' : (card.category || 'personalizada');
+                const catLabel = CATEGORY_META[cat]?.short || '✨ Custom';
+                return `
                 <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
-                    <span class="text-zinc-200 leading-snug">${escapeHtml(card)}</span>
+                    <div>
+                        <span class="inline-block text-[10px] font-bold text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full mb-1">${catLabel}</span>
+                        <div class="text-zinc-200 leading-snug">${escapeHtml(text)}</div>
+                    </div>
                     <button onclick="removeCustomCard(${idx})" class="text-zinc-500 hover:text-red-400 p-1">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         // =========================================================================
-        // 6. MODO LOCAL (PASSA E JOGA / GRUPO)
+        // 6. MODO LOCAL ("PASSA E JOGA")
         // =========================================================================
         window.openLocalSetup = function() {
             sfx.click();
             state.mode = 'local';
+            setSelectedCategory(state.selectedCategory);
             renderLocalPlayersList();
             showScreen('screen-local-setup');
         };
@@ -1048,20 +1136,21 @@
             const name = input.value.trim();
             if (!name) return;
             if (state.localPlayers.length >= 12) {
-                showToast("Máximo de 12 jogadores!", "error");
+                showToast("Máximo de 12 jogadores atingido!", "error");
                 return;
             }
             if (state.localPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-                showToast("Já existe um amigo com esse nome!", "error");
+                showToast("Já existe alguém com esse nome!", "error");
                 return;
             }
+            sfx.pop();
             state.localPlayers.push({
-                id: 'loc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
-                name: name,
+                id: 'loc_' + Math.random().toString(36).substring(2, 8),
+                name,
                 score: 0
             });
             input.value = '';
-            sfx.pop();
+            input.focus();
             renderLocalPlayersList();
         };
 
@@ -1072,39 +1161,39 @@
         };
 
         function renderLocalPlayersList() {
-            const container = document.getElementById('local-players-list');
-            const countEl = document.getElementById('local-player-count');
+            const list = document.getElementById('local-players-list');
+            const countBadge = document.getElementById('local-player-count');
             const startBtn = document.getElementById('btn-start-local');
-            const warnEl = document.getElementById('local-min-warning');
+            const minWarn = document.getElementById('local-min-warning');
 
-            countEl.textContent = `${state.localPlayers.length} / 12`;
+            countBadge.textContent = `${state.localPlayers.length} / 12`;
             startBtn.disabled = state.localPlayers.length < 3;
-            warnEl.classList.toggle('hidden', state.localPlayers.length >= 3);
+            minWarn.classList.toggle('hidden', state.localPlayers.length >= 3);
 
             if (state.localPlayers.length === 0) {
-                container.innerHTML = `<div class="w-full text-center text-xs text-zinc-600 py-4">Nenhum amigo adicionado ainda...</div>`;
+                list.innerHTML = `<span class="text-xs text-zinc-500 italic py-2">Nenhum jogador adicionado ainda...</span>`;
                 return;
             }
 
-            container.innerHTML = state.localPlayers.map(p => `
-                <span class="inline-flex items-center gap-2 bg-zinc-950 border border-zinc-700 px-3 py-1.5 rounded-xl text-sm font-semibold animate-pop-in">
+            list.innerHTML = state.localPlayers.map(p => `
+                <div class="inline-flex items-center gap-2 bg-zinc-950 border border-zinc-700 px-3.5 py-2 rounded-full text-sm font-semibold text-white">
                     <span>${escapeHtml(p.name)}</span>
-                    <button type="button" onclick="removeLocalPlayer('${p.id}')" class="text-zinc-500 hover:text-pink-500">
+                    <button type="button" onclick="removeLocalPlayer('${p.id}')" class="text-zinc-500 hover:text-rose-400 transition">
                         <i class="fa-solid fa-xmark text-xs"></i>
                     </button>
-                </span>
+                </div>
             `).join('');
         }
 
-        window.setTargetScore = function(score) {
+        window.selectTargetScore = function(score) {
             sfx.click();
             state.targetScore = score;
-            document.querySelectorAll('.target-btn').forEach(btn => {
-                const s = parseInt(btn.dataset.score);
-                if (s === score) {
-                    btn.className = 'target-btn py-2.5 rounded-xl font-bold border-2 border-pink-500 bg-pink-500/20 text-white';
+            document.querySelectorAll('.score-opt').forEach(btn => {
+                const val = parseInt(btn.getAttribute('data-score'));
+                if (val === score) {
+                    btn.className = 'score-opt py-2.5 rounded-xl font-bold text-sm border border-pink-500 bg-pink-500/20 text-white';
                 } else {
-                    btn.className = 'target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300';
+                    btn.className = 'score-opt py-2.5 rounded-xl font-bold text-sm border border-zinc-700 bg-zinc-950 text-zinc-300';
                 }
             });
         };
@@ -1112,18 +1201,19 @@
         window.setLocalVoteMode = function(mode) {
             sfx.click();
             state.localVoteMode = mode;
-            const secretBtn = document.getElementById('mode-secret-btn');
-            const groupBtn = document.getElementById('mode-group-btn');
+            const btnSecret = document.getElementById('vote-mode-secret');
+            const btnGroup = document.getElementById('vote-mode-group');
+
             if (mode === 'secret') {
-                secretBtn.className = 'p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 text-left transition';
-                secretBtn.querySelector('div').className = 'font-bold text-sm text-cyan-300';
-                groupBtn.className = 'p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition';
-                groupBtn.querySelector('div').className = 'font-bold text-sm text-zinc-300';
+                btnSecret.className = 'p-3 rounded-xl border border-cyan-400 bg-cyan-400/15 text-left transition';
+                btnSecret.querySelector('div').className = 'font-bold text-sm text-cyan-300';
+                btnGroup.className = 'p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition';
+                btnGroup.querySelector('div').className = 'font-bold text-sm text-zinc-200';
             } else {
-                groupBtn.className = 'p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 text-left transition';
-                groupBtn.querySelector('div').className = 'font-bold text-sm text-cyan-300';
-                secretBtn.className = 'p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition';
-                secretBtn.querySelector('div').className = 'font-bold text-sm text-zinc-300';
+                btnGroup.className = 'p-3 rounded-xl border border-cyan-400 bg-cyan-400/15 text-left transition';
+                btnGroup.querySelector('div').className = 'font-bold text-sm text-cyan-300';
+                btnSecret.className = 'p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition';
+                btnSecret.querySelector('div').className = 'font-bold text-sm text-zinc-200';
             }
         };
 
@@ -1131,19 +1221,28 @@
             if (state.localPlayers.length < 3) return;
             sfx.pop();
             state.mode = 'local';
+            const locSel = document.getElementById('local-category-select');
+            if (locSel) state.selectedCategory = locSel.value;
             state.localPlayers.forEach(p => p.score = 0);
-            state.deck = buildFullDeck();
+            state.deck = buildFullDeck(state.selectedCategory);
             state.roundNumber = 1;
             prepareLocalRound();
         };
 
         function prepareLocalRound() {
-            if (state.deck.length === 0) state.deck = buildFullDeck();
-            state.currentCardText = state.deck.pop();
+            if (state.deck.length === 0) state.deck = buildFullDeck(state.selectedCategory);
+            const cardObj = state.deck.pop();
+            state.currentCardText = cardObj.text;
+            state.currentCardCategory = cardObj.category || 'classica';
             state.currentVoterIndex = 0;
             state.roundVotes = {};
+            state.localTiedIds = [];
+            state.localTieResolved = false;
+            state.localChosenSide = null;
 
             document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
+            document.getElementById('card-category-badge').textContent = CATEGORY_META[state.currentCardCategory]?.label || '🔥 Clássica';
+            document.getElementById('online-reactions-bar').classList.add('hidden');
 
             if (state.localVoteMode === 'secret') {
                 showPassPhoneScreen();
@@ -1154,35 +1253,35 @@
 
         function showPassPhoneScreen() {
             const voter = state.localPlayers[state.currentVoterIndex];
-            document.getElementById('pass-player-name').textContent = voter.name;
+            document.getElementById('pass-phone-player-name').textContent = voter.name;
             showScreen('screen-pass-phone');
         }
 
-        window.revealVotingScreenForCurrentPlayer = function() {
-            sfx.click();
+        window.revealTurnForVoter = function() {
+            sfx.pop();
             const voter = state.localPlayers[state.currentVoterIndex];
             document.getElementById('card-number').textContent = state.roundNumber;
             document.getElementById('question-text').textContent = state.currentCardText;
-            document.getElementById('voter-indicator').textContent = `Voto de: ${voter.name}`;
-            document.getElementById('voting-instruction').innerHTML = `<i class="fa-solid fa-hand-pointer text-pink-500"></i> <span>${escapeHtml(voter.name)}, em quem votas?</span>`;
-            document.getElementById('voting-area').classList.remove('hidden');
+            document.getElementById('card-category-badge').textContent = CATEGORY_META[state.currentCardCategory]?.label || '🔥 Clássica';
+            document.getElementById('voter-indicator').textContent = `Vez de: ${voter.name}`;
+            document.getElementById('voting-instruction').textContent = `${voter.name}, em quem votas?`;
             document.getElementById('online-voted-wait').classList.add('hidden');
+            document.getElementById('voting-options-container').classList.remove('hidden');
 
-            const grid = document.getElementById('vote-candidates-grid');
-            grid.innerHTML = state.localPlayers.map(candidate => `
-                <button onclick="castLocalSecretVote('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-sm flex items-center justify-between transition">
-                    <span class="truncate">${escapeHtml(candidate.name)}</span>
-                    <span class="text-xs text-zinc-500">💩</span>
+            const grid = document.getElementById('voting-candidates-grid');
+            grid.innerHTML = state.localPlayers.map(target => `
+                <button type="button" onclick="submitSecretVote('${voter.id}', '${target.id}')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-white flex items-center justify-between transition">
+                    <span>${escapeHtml(target.name)}</span>
+                    <span class="text-lg">💩</span>
                 </button>
             `).join('');
 
-            showScreen('screen-round');
+            showScreen('screen-voting');
         };
 
-        window.castLocalSecretVote = function(targetId) {
+        window.submitSecretVote = function(voterId, targetId) {
             sfx.vote();
-            const voter = state.localPlayers[state.currentVoterIndex];
-            state.roundVotes[voter.id] = targetId;
+            state.roundVotes[voterId] = targetId;
             state.currentVoterIndex++;
 
             if (state.currentVoterIndex < state.localPlayers.length) {
@@ -1195,26 +1294,35 @@
         function renderLocalGroupVoting() {
             document.getElementById('card-number').textContent = state.roundNumber;
             document.getElementById('question-text').textContent = state.currentCardText;
-            document.getElementById('voter-indicator').textContent = 'Votação em Grupo';
-            document.getElementById('voting-instruction').innerHTML = `<i class="fa-solid fa-users text-pink-500"></i> <span>Contem até 3, apontem e escolham quem teve mais votos:</span>`;
-            document.getElementById('voting-area').classList.remove('hidden');
+            document.getElementById('card-category-badge').textContent = CATEGORY_META[state.currentCardCategory]?.label || '🔥 Clássica';
+            document.getElementById('voter-indicator').textContent = `Modo Grupo`;
+            document.getElementById('voting-instruction').textContent = `Apontem todos e cliquem no mais votado (1 clique = 1 voto):`;
             document.getElementById('online-voted-wait').classList.add('hidden');
+            document.getElementById('voting-options-container').classList.remove('hidden');
 
-            const grid = document.getElementById('vote-candidates-grid');
-            grid.innerHTML = state.localPlayers.map(candidate => `
-                <button onclick="castLocalGroupWinner('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-sm flex items-center justify-between transition">
-                    <span class="truncate">${escapeHtml(candidate.name)}</span>
-                    <span class="text-xs text-yellow-400 font-black">+1 💩</span>
+            const grid = document.getElementById('voting-candidates-grid');
+            grid.innerHTML = state.localPlayers.map(target => {
+                const currentCount = Object.values(state.roundVotes).filter(id => id === target.id).length;
+                return `
+                    <button type="button" onclick="addGroupVote('${target.id}')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 hover:border-cyan-400 rounded-2xl p-3.5 text-left font-bold text-white flex items-center justify-between transition">
+                        <span>${escapeHtml(target.name)}</span>
+                        <span class="bg-cyan-500/20 text-cyan-300 px-2.5 py-0.5 rounded-full text-xs font-extrabold">${currentCount} votos</span>
+                    </button>
+                `;
+            }).join('') + `
+                <button type="button" onclick="revealLocalRoundResults()" class="sm:col-span-2 mt-2 btn-party btn-gradient-yellow py-3.5 rounded-2xl font-black text-sm uppercase tracking-wider">
+                    Revelar Resultado da Ronda 🎉
                 </button>
-            `).join('');
+            `;
 
-            showScreen('screen-round');
+            showScreen('screen-voting');
         }
 
-        window.castLocalGroupWinner = function(winnerId) {
+        window.addGroupVote = function(targetId) {
             sfx.vote();
-            state.roundVotes = { group_decision: winnerId };
-            revealLocalRoundResults();
+            const syntheticKey = 'gv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+            state.roundVotes[syntheticKey] = targetId;
+            renderLocalGroupVoting();
         };
 
         function revealLocalRoundResults() {
@@ -1226,24 +1334,96 @@
             });
 
             const maxVotes = Math.max(...Object.values(counts));
-            const winners = state.localPlayers.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
-            winners.forEach(w => w.score++);
+            const tiedPlayers = state.localPlayers.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+            state.localTiedIds = tiedPlayers.map(p => p.id);
+            state.localTieResolved = tiedPlayers.length <= 1;
 
-            renderRevealScreen(state.currentCardText, state.localPlayers, counts, winners, true);
+            if (tiedPlayers.length === 1) {
+                tiedPlayers[0].score++;
+            }
+
+            renderRevealScreen(state.currentCardText, state.localPlayers, counts, tiedPlayers, true, {
+                needsCoinFlip: tiedPlayers.length >= 2,
+                chosenSide: state.localChosenSide,
+                coinOutcome: null
+            });
         }
 
         // =========================================================================
-        // 7. MODO ONLINE (TEMPO REAL COM FIREBASE REALTIME DATABASE)
+        // 7. MODO ONLINE EM TEMPO REAL (FIREBASE REALTIME DATABASE)
         // =========================================================================
+        const FIREBASE_DB_URL = "https://amigos-de-bosta-default-rtdb.europe-west1.firebasedatabase.app/";
+        let onlinePollTimer = null;
+
+        function getNormalizedDbBaseUrl() {
+            const raw = String(FIREBASE_DB_URL || "").trim();
+            if (!raw) return "";
+            if (!/^https?:\/\/.+/i.test(raw)) return "";
+            if (raw.includes("SEU_PROJETO") || raw.includes("example.com")) return "";
+            return raw.replace(/\/+$/, "");
+        }
+
+        function isFirebaseConfigured() {
+            return Boolean(getNormalizedDbBaseUrl());
+        }
+
+        function initFirebase() {
+            const banner = document.getElementById('firebase-config-banner');
+            if (!isFirebaseConfigured()) {
+                if (banner) banner.classList.remove('hidden');
+            } else {
+                if (banner) banner.classList.add('hidden');
+            }
+        }
+
+        async function rtdbGet(path) {
+            const baseUrl = getNormalizedDbBaseUrl();
+            if (!baseUrl) throw new Error("FIREBASE_DB_URL não configurado ou inválido.");
+            const cleanPath = String(path || "").replace(/^\/+/, "");
+            const response = await fetch(`${baseUrl}/${cleanPath}.json`, {
+                method: "GET",
+                cache: "no-store"
+            });
+            if (!response.ok) {
+                throw new Error(`Erro de leitura na base de dados (${response.status})`);
+            }
+            return await response.json();
+        }
+
+        async function rtdbPut(path, data) {
+            const baseUrl = getNormalizedDbBaseUrl();
+            if (!baseUrl) throw new Error("FIREBASE_DB_URL não configurado ou inválido.");
+            const cleanPath = String(path || "").replace(/^\/+/, "");
+            const response = await fetch(`${baseUrl}/${cleanPath}.json`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) {
+                throw new Error(`Erro ao guardar dados na base de dados (${response.status})`);
+            }
+            return await response.json();
+        }
+
+        async function rtdbPatch(path, data) {
+            const baseUrl = getNormalizedDbBaseUrl();
+            if (!baseUrl) throw new Error("FIREBASE_DB_URL não configurado ou inválido.");
+            const cleanPath = String(path || "").replace(/^\/+/, "");
+            const response = await fetch(`${baseUrl}/${cleanPath}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) {
+                throw new Error(`Erro ao atualizar dados na base de dados (${response.status})`);
+            }
+            return await response.json();
+        }
+
         window.openOnlineLobby = async function() {
             sfx.click();
-            if (!firebaseReady) {
-                await initFirebase();
-            }
-            if (!firebaseReady) {
-                showToast("Não foi possível ligar ao Firebase Realtime Database. Verifica as regras!", "error");
-                return;
-            }
+            state.mode = 'online';
+            initFirebase();
             showScreen('screen-online-lobby');
         };
 
@@ -1257,38 +1437,44 @@
         }
 
         window.createOnlineRoom = async function() {
+            if (!isFirebaseConfigured()) {
+                showToast("Configura primeiro o FIREBASE_DB_URL no código!", "error");
+                return;
+            }
             const nameInput = document.getElementById('online-player-name');
             const playerName = nameInput.value.trim();
             if (!playerName) {
-                showToast("Escreve o teu nome primeiro!", "error");
+                showToast("Escreve o teu nome antes de criar sala!", "error");
                 nameInput.focus();
                 return;
             }
-            if (!firebaseReady) {
-                const ok = await initFirebase();
-                if (!ok) {
-                    showToast("Sem ligação ao servidor. Tenta novamente.", "error");
-                    return;
-                }
-            }
 
-            sfx.click();
             const btn = document.getElementById('btn-create-room');
+            const originalHtml = btn.innerHTML;
             btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> A criar sala...`;
 
             try {
                 const roomCode = generateRoomCode();
                 const targetScore = parseInt(document.getElementById('online-target-score').value) || 5;
-                const deck = buildFullDeck();
+                const maxPlayers = Math.min(12, Math.max(3, parseInt(document.getElementById('online-max-players')?.value) || 12));
+                const category = document.getElementById('online-category-select')?.value || state.selectedCategory || 'all';
+                state.selectedCategory = category;
+                state.maxPlayers = maxPlayers;
+                const deck = buildFullDeck(category, state.customCards);
 
                 const initialData = {
                     roomCode: roomCode,
                     hostId: state.myPlayerId,
                     status: 'waiting', // 'waiting' | 'voting' | 'reveal' | 'gameover'
+                    category: category,
                     targetScore: targetScore,
+                    maxPlayers: maxPlayers,
                     roundNumber: 1,
                     currentCard: '',
+                    currentCardCategory: category,
                     deck: deck,
+                    roomCustomCards: [...state.customCards],
                     players: {
                         [state.myPlayerId]: {
                             id: state.myPlayerId,
@@ -1298,24 +1484,37 @@
                         }
                     },
                     votes: {},
+                    tieData: null,
+                    lastReaction: null,
                     updatedAt: Date.now()
                 };
 
                 await rtdbPut(`amigos_rooms/${roomCode}`, initialData);
-                state.mode = 'online';
+
                 state.roomCode = roomCode;
                 state.isHost = true;
-                subscribeToOnlineRoom(roomCode);
+                state.targetScore = targetScore;
+                state.onlineRoomData = initialData;
+
                 sfx.pop();
+                startOnlinePolling(roomCode);
+                syncOnlineUI(initialData);
+                showScreen('screen-online-waiting');
+                showToast(`Sala ${roomCode} criada!`, "success");
             } catch (err) {
                 console.error(err);
-                showToast("Erro ao criar sala. Verifica o modo de teste no Firebase.", "error");
+                showToast("Erro ao criar sala. Verifica a ligação e as regras do Firebase.", "error");
             } finally {
                 btn.disabled = false;
+                btn.innerHTML = originalHtml;
             }
         };
 
         window.joinOnlineRoom = async function() {
+            if (!isFirebaseConfigured()) {
+                showToast("Configura primeiro o FIREBASE_DB_URL no código!", "error");
+                return;
+            }
             const nameInput = document.getElementById('online-player-name');
             const codeInput = document.getElementById('online-room-code-input');
             const playerName = nameInput.value.trim();
@@ -1326,130 +1525,211 @@
                 nameInput.focus();
                 return;
             }
-            if (roomCode.length < 4) {
-                showToast("Insere um código de sala válido!", "error");
+            if (!roomCode || roomCode.length < 4) {
+                showToast("Introduz um código de sala válido!", "error");
                 codeInput.focus();
                 return;
             }
-            if (!firebaseReady) {
-                const ok = await initFirebase();
-                if (!ok) {
-                    showToast("Sem ligação ao servidor. Tenta novamente.", "error");
-                    return;
-                }
-            }
 
-            sfx.click();
             const btn = document.getElementById('btn-join-room');
+            const originalHtml = btn.innerHTML;
             btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
 
             try {
-                const data = await rtdbGet(`amigos_rooms/${roomCode}`);
-
-                if (!data) {
-                    showToast("Sala não encontrada! Verifica o código.", "error");
+                const roomData = await rtdbGet(`amigos_rooms/${roomCode}`);
+                if (!roomData) {
+                    showToast("Sala não encontrada. Verifica o código!", "error");
                     btn.disabled = false;
+                    btn.innerHTML = originalHtml;
                     return;
                 }
-
-                const playersObj = data.players || {};
-
-                if (data.status !== 'waiting' && !playersObj[state.myPlayerId]) {
+                if (roomData.status !== 'waiting') {
                     showToast("Esta partida já começou!", "error");
                     btn.disabled = false;
+                    btn.innerHTML = originalHtml;
                     return;
                 }
 
-                if (Object.keys(playersObj).length >= 12 && !playersObj[state.myPlayerId]) {
-                    showToast("A sala está cheia (máx. 12 jogadores).", "error");
+                const existingPlayers = Object.values(roomData.players || {});
+                const roomMax = Math.min(12, Math.max(3, parseInt(roomData.maxPlayers) || 12));
+                const alreadyInRoom = Boolean(roomData.players && roomData.players[state.myPlayerId]);
+                if (!alreadyInRoom && existingPlayers.length >= roomMax) {
+                    showToast(`A sala atingiu o limite máximo de ${roomMax} jogadores!`, "error");
                     btn.disabled = false;
+                    btn.innerHTML = originalHtml;
                     return;
                 }
 
-                // Adiciona ou atualiza o jogador na sala
                 await rtdbPut(`amigos_rooms/${roomCode}/players/${state.myPlayerId}`, {
                     id: state.myPlayerId,
                     name: playerName,
-                    score: playersObj[state.myPlayerId]?.score || 0,
+                    score: 0,
                     joinedAt: Date.now()
                 });
                 await rtdbPatch(`amigos_rooms/${roomCode}`, { updatedAt: Date.now() });
 
-                state.mode = 'online';
                 state.roomCode = roomCode;
-                state.isHost = (data.hostId === state.myPlayerId);
-                subscribeToOnlineRoom(roomCode);
+                state.isHost = roomData.hostId === state.myPlayerId;
+                state.targetScore = roomData.targetScore || 5;
+                state.maxPlayers = roomMax;
+
                 sfx.pop();
+                startOnlinePolling(roomCode);
+                const updatedRoom = await rtdbGet(`amigos_rooms/${roomCode}`);
+                if (updatedRoom) {
+                    state.onlineRoomData = updatedRoom;
+                    syncOnlineUI(updatedRoom);
+                }
+                showScreen('screen-online-waiting');
+                showToast(`Entraste na sala ${roomCode}!`, "success");
             } catch (err) {
                 console.error(err);
                 showToast("Erro ao entrar na sala.", "error");
             } finally {
                 btn.disabled = false;
+                btn.innerHTML = originalHtml;
             }
         };
 
-        function subscribeToOnlineRoom(roomCode) {
-            if (roomPollInterval) clearInterval(roomPollInterval);
-            lastRoomSnapshotJson = '';
-
-            const pollRoom = async () => {
-                if (state.mode !== 'online' || state.roomCode !== roomCode) return;
+        function startOnlinePolling(roomCode) {
+            stopOnlinePolling();
+            onlinePollTimer = setInterval(async () => {
+                if (state.mode !== 'online' || !state.roomCode) return;
                 try {
                     const data = await rtdbGet(`amigos_rooms/${roomCode}`);
-                    if (!data) {
-                        showToast("A sala foi encerrada.", "error");
-                        returnToMainMenu();
-                        return;
-                    }
-
-                    const snapshotJson = JSON.stringify(data);
-                    if (snapshotJson === lastRoomSnapshotJson) return;
-                    lastRoomSnapshotJson = snapshotJson;
-
-                    const prevStatus = state.onlineRoomData?.status;
+                    if (!data) return;
+                    const prevStatus = state.onlineRoomData ? state.onlineRoomData.status : null;
                     state.onlineRoomData = data;
-                    state.isHost = (data.hostId === state.myPlayerId);
                     state.targetScore = data.targetScore || 5;
-                    state.roundNumber = data.roundNumber || 1;
-
-                    document.getElementById('header-room-code').textContent = roomCode;
-                    document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
-
+                    state.isHost = data.hostId === state.myPlayerId;
                     syncOnlineUI(data, prevStatus);
-                } catch (error) {
-                    console.error("Erro na sincronização:", error);
+                } catch (e) {
+                    // Falha pontual de rede ignorada no ciclo de polling
                 }
-            };
+            }, 1300);
+        }
 
-            pollRoom();
-            roomPollInterval = setInterval(pollRoom, 1200);
+        function stopOnlinePolling() {
+            if (onlinePollTimer) {
+                clearInterval(onlinePollTimer);
+                onlinePollTimer = null;
+            }
+        }
+
+        window.addRoomCustomCard = async function(e) {
+            e.preventDefault();
+            if (!state.roomCode || state.mode !== 'online' || !state.onlineRoomData) return;
+            const input = document.getElementById('room-custom-card-input');
+            const catSelect = document.getElementById('room-custom-card-category');
+            const text = (input?.value || '').trim();
+            const category = catSelect ? catSelect.value : 'classica';
+            if (!text) return;
+
+            const currentRoomCards = Array.isArray(state.onlineRoomData.roomCustomCards) ? [...state.onlineRoomData.roomCustomCards] : [];
+            currentRoomCards.unshift({ text, category });
+
+            input.value = '';
+            sfx.pop();
+            try {
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                    roomCustomCards: currentRoomCards,
+                    updatedAt: Date.now()
+                });
+                showToast("Carta adicionada à sala!", "success");
+            } catch (err) {
+                showToast("Erro ao guardar carta na sala.", "error");
+            }
+        };
+
+        window.removeRoomCustomCard = async function(index) {
+            if (!state.roomCode || state.mode !== 'online' || !state.onlineRoomData) return;
+            const currentRoomCards = Array.isArray(state.onlineRoomData.roomCustomCards) ? [...state.onlineRoomData.roomCustomCards] : [];
+            if (index < 0 || index >= currentRoomCards.length) return;
+            currentRoomCards.splice(index, 1);
+            sfx.click();
+            try {
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                    roomCustomCards: currentRoomCards,
+                    updatedAt: Date.now()
+                });
+            } catch (err) {}
+        };
+
+        function renderRoomCustomCardsUI(roomCards) {
+            const list = document.getElementById('room-custom-cards-list');
+            const counter = document.getElementById('room-custom-cards-count');
+            const cards = Array.isArray(roomCards) ? roomCards : [];
+            if (counter) counter.textContent = cards.length;
+            if (!list) return;
+
+            if (cards.length === 0) {
+                list.innerHTML = `<div class="text-[11px] text-zinc-500 text-center py-2">Sem cartas personalizadas nesta sala ainda.</div>`;
+                return;
+            }
+            list.innerHTML = cards.map((card, idx) => {
+                const text = typeof card === 'string' ? card : card.text;
+                const cat = typeof card === 'string' ? 'personalizada' : (card.category || 'personalizada');
+                const catLabel = CATEGORY_META[cat]?.short || '✨ Custom';
+                return `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                        <div class="text-left">
+                            <span class="inline-block text-[10px] font-bold text-yellow-400 bg-yellow-400/10 px-1.5 py-0.5 rounded-full mr-1.5">${catLabel}</span>
+                            <span class="text-zinc-200">${escapeHtml(text)}</span>
+                        </div>
+                        <button type="button" onclick="removeRoomCustomCard(${idx})" class="text-zinc-500 hover:text-red-400 p-1">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
         }
 
         function syncOnlineUI(data, prevStatus) {
             const playersList = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+            const roomMax = Math.min(12, Math.max(3, parseInt(data.maxPlayers) || 12));
+            state.maxPlayers = roomMax;
+
+            if (data.lastReaction && data.lastReaction.key && data.lastReaction.key !== state.lastSeenReactionKey) {
+                state.lastSeenReactionKey = data.lastReaction.key;
+                spawnFloatingReaction(data.lastReaction.emoji, data.lastReaction.senderName);
+            }
 
             if (data.status === 'waiting') {
                 document.getElementById('waiting-room-code').textContent = data.roomCode;
-                document.getElementById('waiting-player-count').textContent = `${playersList.length} ${playersList.length === 1 ? 'jogador' : 'jogadores'}`;
+                const catBadge = document.getElementById('waiting-category-badge');
+                if (catBadge) catBadge.textContent = CATEGORY_META[data.category || 'all']?.label || '🎲 Todas as Categorias';
+                document.getElementById('waiting-player-count').textContent = `${playersList.length} / ${roomMax} jogadores`;
 
-                document.getElementById('waiting-players-list').innerHTML = playersList.map(p => `
-                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 flex items-center justify-between">
-                        <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
-                        ${p.id === data.hostId ? '<span class="text-[10px] font-black uppercase bg-pink-500/20 text-pink-400 px-2 py-0.5 rounded-full">Anfitrião</span>' : '<span class="text-xs text-zinc-500">Pronto</span>'}
+                document.getElementById('waiting-players-list').innerHTML = playersList.map(p => {
+                    const rank = getRankTitle(p.score || 0);
+                    return `
+                    <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 rounded-xl">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+                            <span class="text-[11px] text-zinc-400">${rank.badge}</span>
+                            ${p.id === data.hostId ? '<span class="text-[10px] bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 px-2 py-0.5 rounded-full font-bold">ANFITRIÃO</span>' : ''}
+                            ${p.id === state.myPlayerId ? '<span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full font-bold">TU</span>' : ''}
+                        </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
 
-                const startBtn = document.getElementById('btn-start-online');
+                renderRoomCustomCardsUI(data.roomCustomCards || []);
+
+                const startBtn = document.getElementById('btn-start-online-game');
+                const waitMsg = document.getElementById('waiting-host-msg');
                 if (state.isHost) {
-                    document.getElementById('waiting-host-controls').classList.remove('hidden');
-                    document.getElementById('waiting-guest-msg').classList.add('hidden');
+                    startBtn.classList.remove('hidden');
+                    waitMsg.classList.add('hidden');
                     startBtn.disabled = playersList.length < 3;
                     startBtn.textContent = playersList.length < 3
-                        ? `Faltam ${3 - playersList.length} amigo(s)...`
-                        : `Iniciar Jogo (${playersList.length} jogadores) 🚀`;
+                        ? `À espera de amigos (${playersList.length}/3 mín.)`
+                        : `Iniciar Partida (${playersList.length} jogadores) 🔥`;
                 } else {
-                    document.getElementById('waiting-host-controls').classList.add('hidden');
-                    document.getElementById('waiting-guest-msg').classList.remove('hidden');
+                    startBtn.classList.add('hidden');
+                    waitMsg.classList.remove('hidden');
                 }
 
                 showScreen('screen-online-waiting');
@@ -1460,43 +1740,42 @@
 
                 document.getElementById('card-number').textContent = data.roundNumber;
                 document.getElementById('question-text').textContent = data.currentCard;
+                document.getElementById('card-category-badge').textContent = CATEGORY_META[data.currentCardCategory || data.category || 'all']?.label || '🔥 Clássica';
                 document.getElementById('voter-indicator').textContent = myVote ? 'Voto enviado ✓' : 'A tua vez de votar';
+                document.getElementById('online-reactions-bar').classList.remove('hidden');
 
-                if (!myVote) {
-                    document.getElementById('voting-area').classList.remove('hidden');
-                    document.getElementById('online-voted-wait').classList.add('hidden');
-                    document.getElementById('voting-instruction').innerHTML = `<i class="fa-solid fa-hand-pointer text-pink-500"></i> <span>Escolhe quem merece levar com esta:</span>`;
-
-                    const grid = document.getElementById('vote-candidates-grid');
-                    grid.innerHTML = playersList.map(candidate => `
-                        <button onclick="castOnlineVote('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-sm flex items-center justify-between transition">
-                            <span class="truncate">${escapeHtml(candidate.name)}</span>
-                            <span class="text-xs text-zinc-500">💩</span>
-                        </button>
-                    `).join('');
-                } else {
-                    document.getElementById('voting-area').classList.add('hidden');
+                if (myVote) {
+                    document.getElementById('voting-options-container').classList.add('hidden');
                     document.getElementById('online-voted-wait').classList.remove('hidden');
                     document.getElementById('online-vote-progress').textContent = `${votedIds.length} de ${playersList.length} amigos já votaram...`;
-
                     document.getElementById('online-voters-status').innerHTML = playersList.map(p => {
                         const hasVoted = Boolean(votes[p.id]);
                         return `
-                            <span class="text-xs px-3 py-1 rounded-full font-semibold border ${hasVoted ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
-                                ${hasVoted ? '✓' : '⏳'} ${escapeHtml(p.name)}
+                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${hasVoted ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
+                                ${hasVoted ? '✓' : '•••'} ${escapeHtml(p.name)}
                             </span>
                         `;
                     }).join('');
+                } else {
+                    document.getElementById('online-voted-wait').classList.add('hidden');
+                    document.getElementById('voting-options-container').classList.remove('hidden');
+                    document.getElementById('voting-instruction').textContent = 'Escolhe quem merece levar com esta:';
+                    document.getElementById('voting-candidates-grid').innerHTML = playersList.map(target => `
+                        <button type="button" onclick="castOnlineVote('${target.id}')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-white flex items-center justify-between transition">
+                            <span>${escapeHtml(target.name)}</span>
+                            <span class="text-lg">💩</span>
+                        </button>
+                    `).join('');
                 }
 
-                // Se todos votaram e sou o anfitrião, fecha a votação e revela
-                if (state.isHost && playersList.length > 0 && votedIds.length >= playersList.length) {
+                showScreen('screen-voting');
+
+                if (state.isHost && playersList.length >= 3 && votedIds.length >= playersList.length) {
                     processOnlineRoundReveal(data, playersList);
                 }
-
-                showScreen('screen-round');
             } else if (data.status === 'reveal') {
                 if (prevStatus !== 'reveal') sfx.reveal();
+                document.getElementById('online-reactions-bar').classList.remove('hidden');
                 const votes = data.votes || {};
                 const counts = {};
                 playersList.forEach(p => counts[p.id] = 0);
@@ -1505,11 +1784,46 @@
                 });
                 const maxVotes = Math.max(...Object.values(counts));
                 const winners = playersList.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+                const tieInfo = data.tieData || {};
 
-                renderRevealScreen(data.currentCard, playersList, counts, winners, state.isHost);
+                renderRevealScreen(data.currentCard, playersList, counts, winners, state.isHost, {
+                    needsCoinFlip: Boolean(tieInfo.active),
+                    chosenSide: tieInfo.chosenSide || null,
+                    coinOutcome: tieInfo.outcome || null
+                });
             } else if (data.status === 'gameover') {
+                document.getElementById('online-reactions-bar').classList.add('hidden');
                 renderGameOverScreen(playersList, state.isHost);
             }
+        }
+
+        window.sendLiveReaction = async function(emoji) {
+            if (!state.roomCode || state.mode !== 'online' || !state.onlineRoomData) return;
+            const me = state.onlineRoomData.players?.[state.myPlayerId];
+            const senderName = me?.name || 'Amigo';
+            const reactionObj = {
+                emoji,
+                senderName,
+                key: Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6)
+            };
+            sfx.pop();
+            spawnFloatingReaction(emoji, senderName);
+            try {
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                    lastReaction: reactionObj,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {}
+        };
+
+        function spawnFloatingReaction(emoji, senderName) {
+            const layer = document.getElementById('live-reactions-layer');
+            if (!layer) return;
+            const chip = document.createElement('div');
+            chip.className = 'animate-reaction-float bg-zinc-900/95 border border-zinc-700 px-3 py-1 rounded-full shadow-xl flex items-center gap-1.5 text-xs font-bold text-white';
+            chip.innerHTML = `<span class="text-base">${emoji}</span> <span class="text-zinc-300">${escapeHtml(senderName)}</span>`;
+            layer.appendChild(chip);
+            setTimeout(() => chip.remove(), 1800);
         }
 
         window.startOnlineGame = async function() {
@@ -1518,16 +1832,21 @@
             if (players.length < 3) return;
 
             sfx.click();
-            let deck = [...(state.onlineRoomData.deck || [])];
-            if (deck.length === 0) deck = buildFullDeck();
-            const nextCard = deck.pop();
+            const cat = state.onlineRoomData.category || state.selectedCategory || 'all';
+            let deck = buildFullDeck(cat, state.onlineRoomData.roomCustomCards || []);
+            if (deck.length === 0) deck = buildFullDeck(cat);
+            const nextCardObj = deck.pop();
+            const nextCardText = typeof nextCardObj === 'string' ? nextCardObj : nextCardObj.text;
+            const nextCardCat = typeof nextCardObj === 'string' ? cat : (nextCardObj.category || cat);
 
             await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                 status: 'voting',
                 roundNumber: 1,
-                currentCard: nextCard,
+                currentCard: nextCardText,
+                currentCardCategory: nextCardCat,
                 deck: deck,
                 votes: null,
+                tieData: null,
                 updatedAt: Date.now()
             });
         };
@@ -1549,27 +1868,121 @@
 
             const maxVotes = Math.max(...Object.values(counts));
             const winners = playersList.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+            const isTie = winners.length >= 2;
 
             const updatedPlayers = { ...data.players };
-            winners.forEach(w => {
-                updatedPlayers[w.id].score = (updatedPlayers[w.id].score || 0) + 1;
-            });
+            if (!isTie) {
+                winners.forEach(w => {
+                    updatedPlayers[w.id].score = (updatedPlayers[w.id].score || 0) + 1;
+                });
+            }
 
             await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                 status: 'reveal',
                 players: updatedPlayers,
+                tieData: isTie ? { active: true, tiedIds: winners.map(w => w.id), chosenSide: null, outcome: null } : null,
                 updatedAt: Date.now()
             });
         }
 
+        window.pickCoinSide = async function(side) {
+            sfx.pop();
+            const coinEl = document.getElementById('coin-visual');
+            if (coinEl) {
+                coinEl.classList.remove('animate-coin-spin');
+                void coinEl.offsetWidth;
+                coinEl.classList.add('animate-coin-spin');
+            }
+
+            const outcome = Math.random() < 0.5 ? 'CARA' : 'COROA';
+            const wonCoin = side === outcome;
+
+            if (state.mode === 'local') {
+                const tiedPlayers = state.localPlayers.filter(p => state.localTiedIds.includes(p.id));
+                if (tiedPlayers.length >= 2 && !state.localTieResolved) {
+                    const chosenWinner = wonCoin ? tiedPlayers[0] : tiedPlayers[1];
+                    chosenWinner.score++;
+                    state.localTieResolved = true;
+                    state.localChosenSide = side;
+
+                    const counts = {};
+                    state.localPlayers.forEach(p => counts[p.id] = 0);
+                    Object.values(state.roundVotes).forEach(targetId => {
+                        if (counts[targetId] !== undefined) counts[targetId]++;
+                    });
+
+                    setTimeout(() => {
+                        renderRevealScreen(state.currentCardText, state.localPlayers, counts, [chosenWinner], true, {
+                            needsCoinFlip: false,
+                            chosenSide: side,
+                            coinOutcome: `${outcome} (${side === outcome ? 'Acertaram!' : 'Falharam!'})`
+                        });
+                    }, 550);
+                }
+            } else if (state.mode === 'online' && state.onlineRoomData && state.onlineRoomData.tieData?.active) {
+                const tiedIds = state.onlineRoomData.tieData.tiedIds || [];
+                const playersObj = { ...(state.onlineRoomData.players || {}) };
+                if (tiedIds.length >= 2) {
+                    const winnerId = wonCoin ? tiedIds[0] : tiedIds[1];
+                    if (playersObj[winnerId]) {
+                        playersObj[winnerId].score = (playersObj[winnerId].score || 0) + 1;
+                    }
+                    await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                        players: playersObj,
+                        tieData: {
+                            active: false,
+                            tiedIds: tiedIds,
+                            chosenSide: side,
+                            outcome: `${outcome} (${wonCoin ? 'Cara/Coroa venceu!' : 'A moeda virou o jogo!'})`
+                        },
+                        updatedAt: Date.now()
+                    });
+                }
+            }
+        };
+
+        window.copyRoomCode = function() {
+            if (!state.roomCode) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = state.roomCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Código ${state.roomCode} copiado!`, "success");
+                sfx.pop();
+            } catch (e) {
+                showToast(`Código da sala: ${state.roomCode}`, "info");
+            }
+            document.body.removeChild(tempInput);
+        };
+
         // =========================================================================
         // 8. ECRÃS PARTILHADOS (REVELAÇÃO, PLACAR & FIM DE JOGO)
         // =========================================================================
-        function renderRevealScreen(questionText, playersList, counts, winners, canAdvance) {
+        function renderRevealScreen(questionText, playersList, counts, winners, canAdvance, tieMeta = {}) {
             document.getElementById('reveal-question-recap').textContent = `"${questionText}"`;
-            document.getElementById('round-winner-names').textContent = winners.length > 0
-                ? winners.map(w => w.name).join(' & ')
-                : 'Empate técnico!';
+            const coinArea = document.getElementById('tiebreaker-coin-area');
+            const winnerIcon = document.getElementById('round-winner-icon');
+            const winnerSub = document.getElementById('round-winner-sub');
+
+            if (tieMeta.needsCoinFlip && winners.length >= 2) {
+                winnerIcon.textContent = '⚖️🪙';
+                document.getElementById('round-winner-names').textContent = winners.map(w => w.name).join(' vs ');
+                winnerSub.textContent = 'Empate na votação! Decidam no Cara ou Coroa.';
+                coinArea.classList.remove('hidden');
+                document.getElementById('coin-choice-buttons').classList.remove('hidden');
+                document.getElementById('coin-status-text').textContent = 'Qualquer um dos empatados pode escolher o lado da moeda.';
+            } else {
+                coinArea.classList.add('hidden');
+                winnerIcon.textContent = '💩👑';
+                document.getElementById('round-winner-names').textContent = winners.length > 0
+                    ? winners.map(w => w.name).join(' & ')
+                    : 'Sem votos!';
+                winnerSub.textContent = winners.length > 0
+                    ? (tieMeta.coinOutcome ? `Moeda: ${tieMeta.coinOutcome} • +1 Ponto de Bosta atribuído!` : '+1 Ponto de Bosta atribuído!')
+                    : 'Ninguém levou pontos nesta ronda.';
+            }
 
             const totalVotes = Math.max(1, Object.values(counts).reduce((a, b) => a + b, 0));
             const sorted = [...playersList].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
@@ -1577,11 +1990,12 @@
             document.getElementById('vote-results-bars').innerHTML = sorted.map(p => {
                 const v = counts[p.id] || 0;
                 const pct = Math.round((v / totalVotes) * 100);
-                const isWinner = winners.some(w => w.id === p.id);
+                const isWinner = !tieMeta.needsCoinFlip && winners.some(w => w.id === p.id);
+                const rankInfo = getRankTitle(p.score || 0);
                 return `
                     <div>
                         <div class="flex justify-between text-xs font-bold mb-1">
-                            <span class="${isWinner ? 'text-yellow-400' : 'text-zinc-300'}">${escapeHtml(p.name)} ${isWinner ? '💩' : ''}</span>
+                            <span class="${isWinner ? 'text-yellow-400' : 'text-zinc-300'}">${escapeHtml(p.name)} <span class="text-[10px] text-zinc-400 font-normal">(${rankInfo.badge} ${rankInfo.label})</span> ${isWinner ? '💩' : ''}</span>
                             <span class="text-zinc-400">${v} ${v === 1 ? 'voto' : 'votos'} (${pct}%)</span>
                         </div>
                         <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
@@ -1595,6 +2009,8 @@
             const nextBtn = document.getElementById('btn-next-round');
             const waitMsg = document.getElementById('reveal-wait-host');
 
+            nextBtn.disabled = Boolean(tieMeta.needsCoinFlip);
+            nextBtn.classList.toggle('opacity-40', Boolean(tieMeta.needsCoinFlip));
             nextBtn.textContent = hasChampion ? 'Ver Campeão Final 🏆' : 'Próxima Carta ➡️';
             nextBtn.classList.toggle('hidden', !canAdvance);
             waitMsg.classList.toggle('hidden', canAdvance);
@@ -1622,16 +2038,21 @@
                         updatedAt: Date.now()
                     });
                 } else {
+                    const cat = state.onlineRoomData.category || state.selectedCategory || 'all';
                     let deck = [...(state.onlineRoomData.deck || [])];
-                    if (deck.length === 0) deck = buildFullDeck();
-                    const nextCard = deck.pop();
+                    if (deck.length === 0) deck = buildFullDeck(cat, state.onlineRoomData.roomCustomCards || []);
+                    const nextCardObj = deck.pop();
+                    const nextCardText = typeof nextCardObj === 'string' ? nextCardObj : nextCardObj.text;
+                    const nextCardCat = typeof nextCardObj === 'string' ? cat : (nextCardObj.category || cat);
 
                     await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                         status: 'voting',
                         roundNumber: (state.onlineRoomData.roundNumber || 1) + 1,
-                        currentCard: nextCard,
+                        currentCard: nextCardText,
+                        currentCardCategory: nextCardCat,
                         deck: deck,
                         votes: null,
+                        tieData: null,
                         updatedAt: Date.now()
                     });
                 }
@@ -1647,19 +2068,26 @@
             const sorted = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
             const topScore = sorted[0]?.score || 0;
             const champions = sorted.filter(p => p.score === topScore);
+            const champRank = getRankTitle(topScore);
 
             document.getElementById('champion-name').textContent = champions.map(c => c.name).join(' & ');
-            document.getElementById('champion-score').textContent = topScore;
+            document.getElementById('champion-score').textContent = `${topScore} • ${champRank.badge} ${champRank.label}`;
 
-            document.getElementById('final-leaderboard').innerHTML = sorted.map((p, idx) => `
+            document.getElementById('final-leaderboard').innerHTML = sorted.map((p, idx) => {
+                const r = getRankTitle(p.score || 0);
+                return `
                 <div class="flex items-center justify-between py-2 px-3 rounded-xl ${idx === 0 ? 'bg-yellow-400/15 border border-yellow-400/40' : 'bg-zinc-900/80'}">
                     <div class="flex items-center gap-2.5">
                         <span class="font-display font-black text-sm ${idx === 0 ? 'text-yellow-400' : 'text-zinc-500'}">#${idx + 1}</span>
-                        <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+                        <div>
+                            <div class="font-bold text-sm text-white leading-tight">${escapeHtml(p.name)}</div>
+                            <div class="text-[11px] text-zinc-400">${r.badge} ${r.label}</div>
+                        </div>
                     </div>
                     <span class="font-display font-black text-sm text-pink-400">${p.score || 0} 💩</span>
                 </div>
-            `).join('');
+            `;
+            }).join('');
 
             document.getElementById('btn-play-again').classList.toggle('hidden', !canRestart);
             showScreen('screen-gameover');
@@ -1674,15 +2102,20 @@
                 Object.values(state.onlineRoomData.players || {}).forEach(p => {
                     resetPlayers[p.id] = { ...p, score: 0 };
                 });
-                const deck = buildFullDeck();
-                const firstCard = deck.pop();
+                const cat = state.onlineRoomData.category || state.selectedCategory || 'all';
+                const deck = buildFullDeck(cat, state.onlineRoomData.roomCustomCards || []);
+                const firstCardObj = deck.pop();
+                const firstCardText = typeof firstCardObj === 'string' ? firstCardObj : firstCardObj.text;
+                const firstCardCat = typeof firstCardObj === 'string' ? cat : (firstCardObj.category || cat);
                 await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                     status: 'voting',
                     roundNumber: 1,
                     players: resetPlayers,
                     deck: deck,
-                    currentCard: firstCard,
+                    currentCard: firstCardText,
+                    currentCardCategory: firstCardCat,
                     votes: null,
+                    tieData: null,
                     updatedAt: Date.now()
                 });
             }
@@ -1699,26 +2132,44 @@
                 const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
 
                 document.getElementById('modal-target-score').textContent = `${state.targetScore} 💩`;
-                document.getElementById('modal-scoreboard-list').innerHTML = sorted.map((p, idx) => `
+                document.getElementById('modal-scoreboard-list').innerHTML = sorted.map((p, idx) => {
+                    const r = getRankTitle(p.score || 0);
+                    return `
                     <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <span class="font-display font-bold text-xs text-zinc-500">#${idx + 1}</span>
-                            <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+                            <div>
+                                <div class="font-bold text-sm text-white leading-tight">${escapeHtml(p.name)}</div>
+                                <div class="text-[11px] text-zinc-400">${r.badge} ${r.label}</div>
+                            </div>
                         </div>
                         <span class="font-display font-black text-yellow-400">${p.score || 0} 💩</span>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             }
             modal.classList.toggle('hidden');
         };
 
         // =========================================================================
-        // 9. INICIALIZAÇÃO
+        // 9. INICIALIZAÇÃO & PARÂMETRO DE LINK DIRETO (?sala=XXXX)
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             loadCustomCards();
             initFirebase();
             showScreen('screen-home');
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const roomParam = (params.get('sala') || '').trim().toUpperCase();
+                if (roomParam && roomParam.length >= 4) {
+                    const codeInput = document.getElementById('online-room-code-input');
+                    if (codeInput) codeInput.value = roomParam;
+                    openOnlineLobby().then(() => {
+                        showToast(`Código ${roomParam} preenchido! Escreve o teu nome e entra.`, 'info');
+                    });
+                }
+            } catch (e) {}
         });
     </script>
 </body>
