@@ -145,6 +145,16 @@
             animation: pulseGlow 2s infinite;
         }
 
+        @keyframes floatReaction {
+            0% { opacity: 0; transform: translateY(14px) scale(0.75); }
+            20% { opacity: 1; transform: translateY(0px) scale(1.08); }
+            80% { opacity: 1; transform: translateY(-28px) scale(1); }
+            100% { opacity: 0; transform: translateY(-48px) scale(0.9); }
+        }
+        .animate-reaction {
+            animation: floatReaction 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         /* Scrollbar discreta */
         ::-webkit-scrollbar {
             width: 6px;
@@ -330,12 +340,26 @@
                 <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 mb-4">
                     <div class="flex items-center justify-between mb-3">
                         <span class="font-bold text-sm text-pink-400">Criar Nova Sala</span>
-                        <select id="online-target-score" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none">
-                            <option value="3">Meta: 3 💩</option>
-                            <option value="5" selected>Meta: 5 💩</option>
-                            <option value="7">Meta: 7 💩</option>
-                            <option value="10">Meta: 10 💩</option>
-                        </select>
+                        <div class="flex items-center gap-2">
+                            <select id="online-max-players" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-xs font-bold text-cyan-300 outline-none">
+                                <option value="3">Máx: 3</option>
+                                <option value="4">Máx: 4</option>
+                                <option value="5">Máx: 5</option>
+                                <option value="6" selected>Máx: 6</option>
+                                <option value="7">Máx: 7</option>
+                                <option value="8">Máx: 8</option>
+                                <option value="9">Máx: 9</option>
+                                <option value="10">Máx: 10</option>
+                                <option value="11">Máx: 11</option>
+                                <option value="12">Máx: 12</option>
+                            </select>
+                            <select id="online-target-score" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none">
+                                <option value="3">Meta: 3 💩</option>
+                                <option value="5" selected>Meta: 5 💩</option>
+                                <option value="7">Meta: 7 💩</option>
+                                <option value="10">Meta: 10 💩</option>
+                            </select>
+                        </div>
                     </div>
                     <button onclick="createOnlineRoom()" id="btn-create-room" class="btn-party btn-gradient-pink w-full py-3.5 rounded-xl font-bold text-white text-sm uppercase tracking-wider">
                         Criar Sala & Gerar Código
@@ -364,7 +388,7 @@
         <!-- =========================================================
              ECRÃ 4: SALA DE ESPERA ONLINE
         ========================================================= -->
-        <section id="screen-online-waiting" class="hidden animate-pop-in flex flex-col gap-5">
+        <section id="screen-online-waiting" class="hidden animate-pop-in flex flex-col gap-4">
             <div class="bg-zinc-900/90 border border-cyan-500/30 rounded-3xl p-6 text-center shadow-xl">
                 <span class="text-xs font-bold uppercase tracking-widest text-zinc-400">Código da Sala</span>
                 <div onclick="copyRoomCode()" class="my-2 inline-flex items-center gap-3 bg-zinc-950 border-2 border-dashed border-cyan-400/60 px-6 py-3 rounded-2xl cursor-pointer hover:bg-zinc-900 transition">
@@ -373,14 +397,49 @@
                 </div>
                 <p class="text-xs text-zinc-400">Partilha este código com os teus amigos para entrarem!</p>
 
-                <div class="mt-6 text-left">
+                <div class="mt-5 text-left">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold uppercase text-zinc-400">Jogadores na Sala</span>
-                        <span id="waiting-player-count" class="text-xs font-bold text-cyan-400">1 jogador</span>
+                        <span id="waiting-player-count" class="text-xs font-bold text-cyan-400">1 / 6</span>
                     </div>
-                    <div id="waiting-players-list" class="space-y-2 max-h-56 overflow-y-auto">
+                    <div id="waiting-players-list" class="space-y-2 max-h-44 overflow-y-auto">
                         <!-- Lista dinâmica -->
                     </div>
+                </div>
+            </div>
+
+            <!-- Cartas Personalizadas da Sala (antes de iniciar) -->
+            <div class="bg-zinc-900/90 border border-yellow-500/30 rounded-3xl p-5 shadow-xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display text-base font-bold text-yellow-300 flex items-center gap-2">
+                        <span>🃏</span> Cartas Personalizadas da Sala
+                    </h3>
+                    <span id="room-custom-cards-count" class="text-xs font-bold bg-zinc-950 border border-zinc-800 text-yellow-400 px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <p class="text-xs text-zinc-400">Adiciona piadas internas antes de o anfitrião iniciar a partida.</p>
+
+                <form onsubmit="addRoomCustomCard(event)" class="flex gap-2">
+                    <input type="text" id="room-custom-card-input" maxlength="140" placeholder="Escreve uma carta para esta sala..." class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none">
+                    <button type="submit" class="btn-party btn-gradient-yellow px-4 rounded-xl font-bold text-xs uppercase">
+                        + Carta
+                    </button>
+                </form>
+
+                <div id="room-custom-cards-list" class="space-y-1.5 max-h-32 overflow-y-auto">
+                    <div class="text-xs text-zinc-500 text-center py-2">Nenhuma carta personalizada adicionada nesta sala.</div>
+                </div>
+            </div>
+
+            <!-- Barra de Reações Rápidas no Lobby -->
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2 text-center">Reações ao Vivo</div>
+                <div id="live-reactions-bar" class="flex items-center justify-around gap-1">
+                    <button type="button" onclick="sendLiveReaction('💩')" class="text-xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-zinc-800">💩</button>
+                    <button type="button" onclick="sendLiveReaction('😂')" class="text-xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-zinc-800">😂</button>
+                    <button type="button" onclick="sendLiveReaction('🔥')" class="text-xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-zinc-800">🔥</button>
+                    <button type="button" onclick="sendLiveReaction('💀')" class="text-xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-zinc-800">💀</button>
+                    <button type="button" onclick="sendLiveReaction('👀')" class="text-xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-zinc-800">👀</button>
+                    <button type="button" onclick="sendLiveReaction('🤡')" class="text-xl hover:scale-125 active:scale-95 transition p-1.5 rounded-xl hover:bg-zinc-800">🤡</button>
                 </div>
             </div>
 
@@ -472,6 +531,21 @@
                     <!-- Badges de quem já votou -->
                 </div>
             </div>
+
+            <!-- Reações & Emojis ao Vivo durante a Ronda Online -->
+            <div id="round-reactions-box" class="hidden bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 pl-1">Reagir:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="sendLiveReaction('💩')" class="text-lg hover:scale-125 active:scale-95 transition p-1 rounded-lg hover:bg-zinc-800">💩</button>
+                        <button type="button" onclick="sendLiveReaction('😂')" class="text-lg hover:scale-125 active:scale-95 transition p-1 rounded-lg hover:bg-zinc-800">😂</button>
+                        <button type="button" onclick="sendLiveReaction('🔥')" class="text-lg hover:scale-125 active:scale-95 transition p-1 rounded-lg hover:bg-zinc-800">🔥</button>
+                        <button type="button" onclick="sendLiveReaction('💀')" class="text-lg hover:scale-125 active:scale-95 transition p-1 rounded-lg hover:bg-zinc-800">💀</button>
+                        <button type="button" onclick="sendLiveReaction('👀')" class="text-lg hover:scale-125 active:scale-95 transition p-1 rounded-lg hover:bg-zinc-800">👀</button>
+                        <button type="button" onclick="sendLiveReaction('🤡')" class="text-lg hover:scale-125 active:scale-95 transition p-1 rounded-lg hover:bg-zinc-800">🤡</button>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- =========================================================
@@ -489,13 +563,39 @@
 
                 <!-- Vencedor(es) da Ronda -->
                 <div id="round-winner-box" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 mb-5">
-                    <div class="text-4xl mb-1">💩👑</div>
+                    <div id="round-winner-icon" class="text-4xl mb-1">💩👑</div>
                     <div id="round-winner-names" class="font-display text-2xl sm:text-3xl font-black text-yellow-400 neon-text-yellow">
                         Nome do Vencedor
                     </div>
-                    <div class="text-xs font-bold text-pink-400 mt-1">
+                    <div id="round-winner-sub" class="text-xs font-bold text-pink-400 mt-1">
                         +1 Ponto de Bosta atribuído!
                     </div>
+                </div>
+
+                <!-- Painel de Desempate: Cara ou Coroa -->
+                <div id="tiebreaker-coin-panel" class="hidden bg-zinc-950 border-2 border-cyan-400/50 rounded-2xl p-4 mb-5 text-center">
+                    <div class="text-xs font-black uppercase tracking-widest text-cyan-300 mb-1">⚖️ Empate na Votação!</div>
+                    <p id="tiebreaker-players-text" class="text-xs text-zinc-300 mb-3">Empatados escolhem Cara ou Coroa:</p>
+
+                    <div class="flex items-center justify-center gap-3 mb-3">
+                        <button type="button" id="btn-coin-cara" onclick="chooseCoinSide('cara')" class="btn-party bg-zinc-900 hover:bg-cyan-500/20 border-2 border-cyan-400 text-cyan-300 font-black text-xs uppercase px-4 py-2.5 rounded-xl">
+                            🪙 Cara
+                        </button>
+                        <button type="button" id="btn-coin-coroa" onclick="chooseCoinSide('coroa')" class="btn-party bg-zinc-900 hover:bg-pink-500/20 border-2 border-pink-400 text-pink-300 font-black text-xs uppercase px-4 py-2.5 rounded-xl">
+                            💩 Coroa
+                        </button>
+                    </div>
+
+                    <div id="tiebreaker-choices-status" class="text-[11px] text-zinc-400 mb-3">
+                        À espera da escolha dos empatados...
+                    </div>
+
+                    <button type="button" id="btn-flip-coin" onclick="flipTiebreakerCoin()" class="btn-party btn-gradient-cyan w-full py-2.5 rounded-xl font-black text-xs uppercase tracking-wider">
+                        Lançar Moeda ao Ar! 🪙
+                    </button>
+                    <p id="tiebreaker-wait-host" class="hidden text-[11px] text-cyan-300 font-semibold mt-1">
+                        À espera que o anfitrião lance a moeda...
+                    </p>
                 </div>
 
                 <!-- Barras de Contagem de Votos -->
@@ -624,6 +724,9 @@
         </div>
     </div>
 
+    <!-- Contentor de Reações & Emojis ao Vivo Flutuantes -->
+    <div id="live-reactions-overlay" class="fixed bottom-24 right-4 z-40 pointer-events-none flex flex-col-reverse items-end gap-2 max-w-xs"></div>
+
     <!-- =========================================================
          SCRIPT PRINCIPAL (LÓGICA DO JOGO + FIREBASE + ÁUDIO)
     ========================================================= -->
@@ -635,70 +738,87 @@
         const CLEAN_DB_URL = FIREBASE_DB_URL.replace(/\/+$/, "");
 
         // =========================================================================
-        // 1. BARALHO EXTENSO EM PORTUGUÊS DE PORTUGAL (60 CARTAS HILARIANTES)
+        // 1. BARALHO CATEGORIZADO EM PORTUGUÊS DE PORTUGAL (60 CARTAS HILARIANTES)
         // =========================================================================
         const DEFAULT_CARDS = [
-            "Quem é o mais provável de ser preso por uma estupidez?",
-            "Quem é o mais provável de esquecer o aniversário do próprio parceiro(a)?",
-            "Quem seria o primeiro a morrer num filme de terror?",
-            "Quem é o mais provável de gastar o ordenado todo numa noite de copos?",
-            "Quem é o mais provável de mandar mensagem ao ex às 3 da manhã?",
-            "Quem é o mais provável de fingir que está doente para não ir trabalhar?",
-            "Quem é o mais provável de ser expulso de uma discoteca?",
-            "Quem é o mais provável de casar por dinheiro?",
-            "Quem é o pior condutor deste grupo?",
-            "Quem é o mais provável de cair num esquema de pirâmide ou criptomoedas?",
-            "Quem é o mais provável de desaparecer numa saída à noite sem avisar ninguém?",
-            "Quem é o mais provável de chorar a ver um anúncio de televisão?",
-            "Quem é o mais forreta quando chega a hora de dividir a conta?",
-            "Quem é o mais provável de ir parar às urgências por algo ridículo?",
-            "Quem é o mais provável de trair o grupo por uma cara bonita?",
-            "Quem é o mais provável de se apaixonar no primeiro encontro?",
-            "Quem é o mais provável de mentir no currículo e conseguir o emprego?",
-            "Quem é o mais provável de ficar rico sem fazer nenhum?",
-            "Quem é o mais provável de ser cancelado nas redes sociais?",
-            "Quem é o mais provável de adormecer a meio de uma festa?",
-            "Quem é o mais dramático quando apanha uma simples constipação?",
-            "Quem é o mais provável de levar uma tampa em público?",
-            "Quem é o mais provável de partir o telemóvel na primeira semana de compra?",
-            "Quem é o mais provável de fazer uma tatuagem horrível numa viagem?",
-            "Quem é o mais provável de ser apanhado a falar sozinho na rua?",
-            "Quem é o mais provável de chegar 1 hora atrasado a um compromisso importante?",
-            "Quem é o mais provável de sobreviver a um apocalipse zombie?",
-            "Quem é o mais provável de comer comida que caiu ao chão?",
-            "Quem é o mais provável de se meter numa briga sem motivo?",
-            "Quem é o mais provável de virar influencer de sucesso?",
-            "Quem é o mais provável de perder o passaporte no aeroporto?",
-            "Quem é o mais provável de fazer xixi na piscina?",
-            "Quem é o mais provável de ser enganado por um e-mail de spam?",
-            "Quem é o mais provável de ter um filho por acidente?",
-            "Quem é o mais provável de desistir do ginásio na primeira semana?",
-            "Quem é o mais provável de contar um segredo 5 minutos depois de prometer guardar?",
-            "Quem é o mais provável de aparecer nas notícias por algo embaraçoso?",
-            "Quem é o mais provável de se perder com o GPS ligado?",
-            "Quem é o mais provável de recusar pagar uma rodada?",
-            "Quem é o mais provável de criar uma conta falsa para espiar alguém?",
-            "Quem é o mais provável de deixar a loiça por lavar durante uma semana?",
-            "Quem é o mais provável de pedir dinheiro emprestado e nunca devolver?",
-            "Quem é o mais provável de chorar quando leva uma multa de trânsito?",
-            "Quem é o mais provável de ir trabalhar de ressaca brutal?",
-            "Quem é o mais provável de ser expulso de um grupo de WhatsApp?",
-            "Quem é o mais provável de levar marmita para um casamento?",
-            "Quem é o mais provável de adormecer no cinema?",
-            "Quem é o mais provável de se gabar de algo que nunca fez?",
-            "Quem é o mais provável de ficar sem bateria nos momentos mais críticos?",
-            "Quem é o mais provável de mandar um áudio de 5 minutos?",
-            "Quem é o mais provável de se envolver com alguém do trabalho?",
-            "Quem é o mais provável de ter o histórico de pesquisa mais duvidoso?",
-            "Quem é o mais provável de reclamar com o empregado de mesa?",
-            "Quem é o mais provável de entrar num reality show?",
-            "Quem é o mais provável de fugir sem pagar a conta num restaurante?",
-            "Quem é o mais provável de chorar de rir num momento sério?",
-            "Quem é o mais provável de esquecer onde estacionou o carro?",
-            "Quem é o mais provável de viver com os pais até aos 40 anos?",
-            "Quem é o mais provável de dar um conselho péssimo de relação?",
-            "Quem merece mesmo o título de Maior Amigo de Bosta?"
+            { text: "Quem é o mais provável de ser preso por uma estupidez?", category: "🔥 Clássica" },
+            { text: "Quem é o mais provável de esquecer o aniversário do próprio parceiro(a)?", category: "💔 Relações" },
+            { text: "Quem seria o primeiro a morrer num filme de terror?", category: "🎬 Cinema" },
+            { text: "Quem é o mais provável de gastar o ordenado todo numa noite de copos?", category: "🍻 Noite Fora" },
+            { text: "Quem é o mais provável de mandar mensagem ao ex às 3 da manhã?", category: "💔 Relações" },
+            { text: "Quem é o mais provável de fingir que está doente para não ir trabalhar?", category: "💼 Trabalho" },
+            { text: "Quem é o mais provável de ser expulso de uma discoteca?", category: "🍻 Noite Fora" },
+            { text: "Quem é o mais provável de casar por dinheiro?", category: "💸 Dinheiro" },
+            { text: "Quem é o pior condutor deste grupo?", category: "🚗 Estrada" },
+            { text: "Quem é o mais provável de cair num esquema de pirâmide ou criptomoedas?", category: "💸 Dinheiro" },
+            { text: "Quem é o mais provável de desaparecer numa saída à noite sem avisar ninguém?", category: "🍻 Noite Fora" },
+            { text: "Quem é o mais provável de chorar a ver um anúncio de televisão?", category: "🎭 Drama" },
+            { text: "Quem é o mais forreta quando chega a hora de dividir a conta?", category: "💸 Dinheiro" },
+            { text: "Quem é o mais provável de ir parar às urgências por algo ridículo?", category: "🏥 Caos" },
+            { text: "Quem é o mais provável de trair o grupo por uma cara bonita?", category: "💔 Relações" },
+            { text: "Quem é o mais provável de se apaixonar no primeiro encontro?", category: "💔 Relações" },
+            { text: "Quem é o mais provável de mentir no currículo e conseguir o emprego?", category: "💼 Trabalho" },
+            { text: "Quem é o mais provável de ficar rico sem fazer nenhum?", category: "💸 Dinheiro" },
+            { text: "Quem é o mais provável de ser cancelado nas redes sociais?", category: "📱 Redes" },
+            { text: "Quem é o mais provável de adormecer a meio de uma festa?", category: "🍻 Noite Fora" },
+            { text: "Quem é o mais dramático quando apanha uma simples constipação?", category: "🎭 Drama" },
+            { text: "Quem é o mais provável de levar uma tampa em público?", category: "😳 Vergonha" },
+            { text: "Quem é o mais provável de partir o telemóvel na primeira semana de compra?", category: "📱 Redes" },
+            { text: "Quem é o mais provável de fazer uma tatuagem horrível numa viagem?", category: "✈️ Viagens" },
+            { text: "Quem é o mais provável de ser apanhado a falar sozinho na rua?", category: "😳 Vergonha" },
+            { text: "Quem é o mais provável de chegar 1 hora atrasado a um compromisso importante?", category: "⏰ Pontualidade" },
+            { text: "Quem é o mais provável de sobreviver a um apocalipse zombie?", category: "🎬 Cinema" },
+            { text: "Quem é o mais provável de comer comida que caiu ao chão?", category: "🏥 Caos" },
+            { text: "Quem é o mais provável de se meter numa briga sem motivo?", category: "🔥 Clássica" },
+            { text: "Quem é o mais provável de virar influencer de sucesso?", category: "📱 Redes" },
+            { text: "Quem é o mais provável de perder o passaporte no aeroporto?", category: "✈️ Viagens" },
+            { text: "Quem é o mais provável de fazer xixi na piscina?", category: "😳 Vergonha" },
+            { text: "Quem é o mais provável de ser enganado por um e-mail de spam?", category: "📱 Redes" },
+            { text: "Quem é o mais provável de ter um filho por acidente?", category: "🔥 Clássica" },
+            { text: "Quem é o mais provável de desistir do ginásio na primeira semana?", category: "💪 Fitness" },
+            { text: "Quem é o mais provável de contar um segredo 5 minutos depois de prometer guardar?", category: "🔥 Clássica" },
+            { text: "Quem é o mais provável de aparecer nas notícias por algo embaraçoso?", category: "😳 Vergonha" },
+            { text: "Quem é o mais provável de se perder com o GPS ligado?", category: "🚗 Estrada" },
+            { text: "Quem é o mais provável de recusar pagar uma rodada?", category: "💸 Dinheiro" },
+            { text: "Quem é o mais provável de criar uma conta falsa para espiar alguém?", category: "📱 Redes" },
+            { text: "Quem é o mais provável de deixar a loiça por lavar durante uma semana?", category: "🏠 Casa" },
+            { text: "Quem é o mais provável de pedir dinheiro emprestado e nunca devolver?", category: "💸 Dinheiro" },
+            { text: "Quem é o mais provável de chorar quando leva uma multa de trânsito?", category: "🚗 Estrada" },
+            { text: "Quem é o mais provável de ir trabalhar de ressaca brutal?", category: "💼 Trabalho" },
+            { text: "Quem é o mais provável de ser expulso de um grupo de WhatsApp?", category: "📱 Redes" },
+            { text: "Quem é o mais provável de levar marmita para um casamento?", category: "💸 Dinheiro" },
+            { text: "Quem é o mais provável de adormecer no cinema?", category: "🎬 Cinema" },
+            { text: "Quem é o mais provável de se gabar de algo que nunca fez?", category: "🎭 Drama" },
+            { text: "Quem é o mais provável de ficar sem bateria nos momentos mais críticos?", category: "📱 Redes" },
+            { text: "Quem é o mais provável de mandar um áudio de 5 minutos?", category: "📱 Redes" },
+            { text: "Quem é o mais provável de se envolver com alguém do trabalho?", category: "💼 Trabalho" },
+            { text: "Quem é o mais provável de ter o histórico de pesquisa mais duvidoso?", category: "😳 Vergonha" },
+            { text: "Quem é o mais provável de reclamar com o empregado de mesa?", category: "🎭 Drama" },
+            { text: "Quem é o mais provável de entrar num reality show?", category: "🎬 Cinema" },
+            { text: "Quem é o mais provável de fugir sem pagar a conta num restaurante?", category: "🍻 Noite Fora" },
+            { text: "Quem é o mais provável de chorar de rir num momento sério?", category: "😳 Vergonha" },
+            { text: "Quem é o mais provável de esquecer onde estacionou o carro?", category: "🚗 Estrada" },
+            { text: "Quem é o mais provável de viver com os pais até aos 40 anos?", category: "🏠 Casa" },
+            { text: "Quem é o mais provável de dar um conselho péssimo de relação?", category: "💔 Relações" },
+            { text: "Quem merece mesmo o título de Maior Amigo de Bosta?", category: "👑 Coroa" }
         ];
+
+        function normalizeCardObj(item) {
+            if (typeof item === 'string') {
+                return { text: item, category: "🃏 Personalizada" };
+            }
+            return {
+                text: item?.text || "",
+                category: item?.category || "🔥 Clássica"
+            };
+        }
+
+        function getRankTitle(score, targetScore, isChampion) {
+            if (isChampion || score >= targetScore) return "💩👑 Amigo de Bosta Supremo";
+            if (score >= Math.max(2, Math.ceil(targetScore * 0.75))) return "🔥 Lenda da Asneira";
+            if (score >= Math.max(1, Math.ceil(targetScore * 0.4))) return "🤡 Aprendiz de Bosta";
+            return "😇 Anjinho Inocente";
+        }
 
         // =========================================================================
         // 2. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
@@ -785,21 +905,26 @@
         const state = {
             mode: null, // 'local' | 'online'
             customCards: [],
+            roomCustomCards: [],
             deck: [],
             usedCardIndices: [],
             currentCardText: '',
+            currentCardCategory: '🔥 Clássica',
             roundNumber: 1,
             targetScore: 5,
+            maxPlayers: 6,
             // Estado Local
             localPlayers: [], // { id, name, score }
             localVoteMode: 'secret', // 'secret' | 'group'
             currentVoterIndex: 0,
             roundVotes: {}, // { voterId: targetId }
+            localTieState: null,
             // Estado Online
             roomCode: null,
             isHost: false,
             myPlayerId: getOrCreatePlayerId(),
-            onlineRoomData: null
+            onlineRoomData: null,
+            seenReactionIds: new Set()
         };
 
         // Validar ligação ao Firebase Realtime Database via REST API
@@ -907,8 +1032,13 @@
             return copy;
         }
 
-        function buildFullDeck() {
-            return shuffleArray([...DEFAULT_CARDS, ...state.customCards]);
+        function buildFullDeck(extraRoomCards = []) {
+            const combined = [
+                ...DEFAULT_CARDS.map(normalizeCardObj),
+                ...state.customCards.map(c => ({ text: typeof c === 'string' ? c : c.text, category: "🃏 Personalizada" })),
+                ...extraRoomCards.map(c => ({ text: typeof c === 'string' ? c : c.text, category: "🃏 Da Sala" }))
+            ];
+            return shuffleArray(combined);
         }
 
         window.copyRoomCode = function() {
@@ -952,6 +1082,9 @@
             state.mode = null;
             state.roomCode = null;
             state.onlineRoomData = null;
+            state.localTieState = null;
+            state.seenReactionIds.clear();
+            document.getElementById('live-reactions-overlay').innerHTML = '';
             showScreen('screen-home');
         };
 
@@ -1139,11 +1272,16 @@
 
         function prepareLocalRound() {
             if (state.deck.length === 0) state.deck = buildFullDeck();
-            state.currentCardText = state.deck.pop();
+            const picked = normalizeCardObj(state.deck.pop());
+            state.currentCardText = picked.text;
+            state.currentCardCategory = picked.category;
             state.currentVoterIndex = 0;
             state.roundVotes = {};
+            state.localTieState = null;
 
             document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
+            document.getElementById('card-category-badge').textContent = state.currentCardCategory;
+            document.getElementById('round-reactions-box').classList.add('hidden');
 
             if (state.localVoteMode === 'secret') {
                 showPassPhoneScreen();
@@ -1162,6 +1300,7 @@
             sfx.click();
             const voter = state.localPlayers[state.currentVoterIndex];
             document.getElementById('card-number').textContent = state.roundNumber;
+            document.getElementById('card-category-badge').textContent = state.currentCardCategory;
             document.getElementById('question-text').textContent = state.currentCardText;
             document.getElementById('voter-indicator').textContent = `Voto de: ${voter.name}`;
             document.getElementById('voting-instruction').innerHTML = `<i class="fa-solid fa-hand-pointer text-pink-500"></i> <span>${escapeHtml(voter.name)}, em quem votas?</span>`;
@@ -1194,6 +1333,7 @@
 
         function renderLocalGroupVoting() {
             document.getElementById('card-number').textContent = state.roundNumber;
+            document.getElementById('card-category-badge').textContent = state.currentCardCategory;
             document.getElementById('question-text').textContent = state.currentCardText;
             document.getElementById('voter-indicator').textContent = 'Votação em Grupo';
             document.getElementById('voting-instruction').innerHTML = `<i class="fa-solid fa-users text-pink-500"></i> <span>Contem até 3, apontem e escolham quem teve mais votos:</span>`;
@@ -1226,10 +1366,19 @@
             });
 
             const maxVotes = Math.max(...Object.values(counts));
-            const winners = state.localPlayers.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
-            winners.forEach(w => w.score++);
+            const tiedOrWinners = state.localPlayers.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
 
-            renderRevealScreen(state.currentCardText, state.localPlayers, counts, winners, true);
+            if (tiedOrWinners.length > 1) {
+                state.localTieState = {
+                    tiedIds: tiedOrWinners.map(w => w.id),
+                    choices: {},
+                    resolvedWinnerId: null
+                };
+                renderRevealScreen(state.currentCardText, state.localPlayers, counts, [], true, state.localTieState);
+            } else {
+                tiedOrWinners.forEach(w => w.score++);
+                renderRevealScreen(state.currentCardText, state.localPlayers, counts, tiedOrWinners, true, null);
+            }
         }
 
         // =========================================================================
@@ -1279,16 +1428,22 @@
             try {
                 const roomCode = generateRoomCode();
                 const targetScore = parseInt(document.getElementById('online-target-score').value) || 5;
-                const deck = buildFullDeck();
+                const maxPlayers = Math.min(12, Math.max(3, parseInt(document.getElementById('online-max-players').value) || 6));
+                const deck = buildFullDeck([]);
 
                 const initialData = {
                     roomCode: roomCode,
                     hostId: state.myPlayerId,
                     status: 'waiting', // 'waiting' | 'voting' | 'reveal' | 'gameover'
                     targetScore: targetScore,
+                    maxPlayers: maxPlayers,
                     roundNumber: 1,
                     currentCard: '',
+                    currentCategory: '🔥 Clássica',
                     deck: deck,
+                    roomCustomCards: [],
+                    tiebreaker: null,
+                    reactions: {},
                     players: {
                         [state.myPlayerId]: {
                             id: state.myPlayerId,
@@ -1304,6 +1459,7 @@
                 await rtdbPut(`amigos_rooms/${roomCode}`, initialData);
                 state.mode = 'online';
                 state.roomCode = roomCode;
+                state.maxPlayers = maxPlayers;
                 state.isHost = true;
                 subscribeToOnlineRoom(roomCode);
                 sfx.pop();
@@ -1353,6 +1509,7 @@
                 }
 
                 const playersObj = data.players || {};
+                const roomCap = Math.min(12, Math.max(3, parseInt(data.maxPlayers) || 12));
 
                 if (data.status !== 'waiting' && !playersObj[state.myPlayerId]) {
                     showToast("Esta partida já começou!", "error");
@@ -1360,8 +1517,8 @@
                     return;
                 }
 
-                if (Object.keys(playersObj).length >= 12 && !playersObj[state.myPlayerId]) {
-                    showToast("A sala está cheia (máx. 12 jogadores).", "error");
+                if (Object.keys(playersObj).length >= roomCap && !playersObj[state.myPlayerId]) {
+                    showToast(`A sala está cheia (máx. ${roomCap} jogadores).`, "error");
                     btn.disabled = false;
                     return;
                 }
@@ -1377,6 +1534,7 @@
 
                 state.mode = 'online';
                 state.roomCode = roomCode;
+                state.maxPlayers = roomCap;
                 state.isHost = (data.hostId === state.myPlayerId);
                 subscribeToOnlineRoom(roomCode);
                 sfx.pop();
@@ -1387,6 +1545,110 @@
                 btn.disabled = false;
             }
         };
+
+        window.addRoomCustomCard = async function(e) {
+            e.preventDefault();
+            if (state.mode !== 'online' || !state.roomCode || !state.onlineRoomData) return;
+            const input = document.getElementById('room-custom-card-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const currentRoomCards = Array.isArray(state.onlineRoomData.roomCustomCards)
+                ? [...state.onlineRoomData.roomCustomCards]
+                : [];
+            currentRoomCards.unshift({
+                id: 'rc_' + Date.now().toString(36),
+                text: text,
+                authorId: state.myPlayerId
+            });
+
+            input.value = '';
+            sfx.pop();
+            await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                roomCustomCards: currentRoomCards,
+                updatedAt: Date.now()
+            });
+            showToast("Carta adicionada à sala!", "success");
+        };
+
+        window.removeRoomCustomCard = async function(index) {
+            if (state.mode !== 'online' || !state.roomCode || !state.onlineRoomData) return;
+            const currentRoomCards = Array.isArray(state.onlineRoomData.roomCustomCards)
+                ? [...state.onlineRoomData.roomCustomCards]
+                : [];
+            currentRoomCards.splice(index, 1);
+            sfx.click();
+            await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                roomCustomCards: currentRoomCards,
+                updatedAt: Date.now()
+            });
+        };
+
+        function renderRoomCustomCardsUI(roomCards) {
+            const list = document.getElementById('room-custom-cards-list');
+            const counter = document.getElementById('room-custom-cards-count');
+            const arr = Array.isArray(roomCards) ? roomCards : [];
+            if (counter) counter.textContent = arr.length;
+            if (!list) return;
+
+            if (arr.length === 0) {
+                list.innerHTML = `<div class="text-xs text-zinc-500 text-center py-2">Nenhuma carta personalizada adicionada nesta sala.</div>`;
+                return;
+            }
+
+            list.innerHTML = arr.map((card, idx) => {
+                const txt = typeof card === 'string' ? card : card.text;
+                const canDelete = state.isHost || (typeof card === 'object' && card.authorId === state.myPlayerId);
+                return `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-zinc-200 leading-snug">${escapeHtml(txt)}</span>
+                        ${canDelete ? `<button type="button" onclick="removeRoomCustomCard(${idx})" class="text-zinc-500 hover:text-red-400 p-1"><i class="fa-solid fa-trash"></i></button>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.sendLiveReaction = async function(emoji) {
+            sfx.pop();
+            const players = state.mode === 'online' && state.onlineRoomData?.players
+                ? state.onlineRoomData.players
+                : {};
+            const senderName = players[state.myPlayerId]?.name || 'Amigo';
+
+            if (state.mode === 'online' && state.roomCode) {
+                const rxId = 'rx_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6);
+                await rtdbPut(`amigos_rooms/${state.roomCode}/reactions/${rxId}`, {
+                    id: rxId,
+                    emoji: emoji,
+                    sender: senderName,
+                    createdAt: Date.now()
+                });
+            } else {
+                spawnFloatingReaction(emoji, senderName);
+            }
+        };
+
+        function spawnFloatingReaction(emoji, senderName) {
+            const overlay = document.getElementById('live-reactions-overlay');
+            if (!overlay) return;
+            const el = document.createElement('div');
+            el.className = 'animate-reaction bg-zinc-900/95 border border-zinc-700 px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 text-sm';
+            el.innerHTML = `<span class="text-lg">${emoji}</span><span class="text-[11px] font-bold text-zinc-200 max-w-[110px] truncate">${escapeHtml(senderName)}</span>`;
+            overlay.appendChild(el);
+            setTimeout(() => el.remove(), 2450);
+        }
+
+        function processIncomingReactions(reactionsObj) {
+            if (!reactionsObj || typeof reactionsObj !== 'object') return;
+            const now = Date.now();
+            Object.values(reactionsObj).forEach(rx => {
+                if (!rx || !rx.id || state.seenReactionIds.has(rx.id)) return;
+                state.seenReactionIds.add(rx.id);
+                if (now - (rx.createdAt || 0) < 8000) {
+                    spawnFloatingReaction(rx.emoji, rx.sender || 'Amigo');
+                }
+            });
+        }
 
         function subscribeToOnlineRoom(roomCode) {
             if (roomPollInterval) clearInterval(roomPollInterval);
@@ -1410,11 +1672,14 @@
                     state.onlineRoomData = data;
                     state.isHost = (data.hostId === state.myPlayerId);
                     state.targetScore = data.targetScore || 5;
+                    state.maxPlayers = Math.min(12, Math.max(3, parseInt(data.maxPlayers) || 12));
                     state.roundNumber = data.roundNumber || 1;
+                    state.roomCustomCards = Array.isArray(data.roomCustomCards) ? data.roomCustomCards : [];
 
                     document.getElementById('header-room-code').textContent = roomCode;
                     document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
 
+                    processIncomingReactions(data.reactions);
                     syncOnlineUI(data, prevStatus);
                 } catch (error) {
                     console.error("Erro na sincronização:", error);
@@ -1427,10 +1692,11 @@
 
         function syncOnlineUI(data, prevStatus) {
             const playersList = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+            const roomCap = Math.min(12, Math.max(3, parseInt(data.maxPlayers) || 12));
 
             if (data.status === 'waiting') {
                 document.getElementById('waiting-room-code').textContent = data.roomCode;
-                document.getElementById('waiting-player-count').textContent = `${playersList.length} ${playersList.length === 1 ? 'jogador' : 'jogadores'}`;
+                document.getElementById('waiting-player-count').textContent = `${playersList.length} / ${roomCap} jogadores`;
 
                 document.getElementById('waiting-players-list').innerHTML = playersList.map(p => `
                     <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 flex items-center justify-between">
@@ -1438,6 +1704,8 @@
                         ${p.id === data.hostId ? '<span class="text-[10px] font-black uppercase bg-pink-500/20 text-pink-400 px-2 py-0.5 rounded-full">Anfitrião</span>' : '<span class="text-xs text-zinc-500">Pronto</span>'}
                     </div>
                 `).join('');
+
+                renderRoomCustomCardsUI(data.roomCustomCards || []);
 
                 const startBtn = document.getElementById('btn-start-online');
                 if (state.isHost) {
@@ -1459,8 +1727,10 @@
                 const myVote = votes[state.myPlayerId];
 
                 document.getElementById('card-number').textContent = data.roundNumber;
+                document.getElementById('card-category-badge').textContent = data.currentCategory || '🔥 Clássica';
                 document.getElementById('question-text').textContent = data.currentCard;
                 document.getElementById('voter-indicator').textContent = myVote ? 'Voto enviado ✓' : 'A tua vez de votar';
+                document.getElementById('round-reactions-box').classList.remove('hidden');
 
                 if (!myVote) {
                     document.getElementById('voting-area').classList.remove('hidden');
@@ -1505,8 +1775,16 @@
                 });
                 const maxVotes = Math.max(...Object.values(counts));
                 const winners = playersList.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+                const tb = data.tiebreaker || null;
 
-                renderRevealScreen(data.currentCard, playersList, counts, winners, state.isHost);
+                if (tb && tb.resolvedWinnerId) {
+                    const resolvedWinner = playersList.find(p => p.id === tb.resolvedWinnerId);
+                    renderRevealScreen(data.currentCard, playersList, counts, resolvedWinner ? [resolvedWinner] : [], state.isHost, tb);
+                } else if (tb) {
+                    renderRevealScreen(data.currentCard, playersList, counts, [], state.isHost, tb);
+                } else {
+                    renderRevealScreen(data.currentCard, playersList, counts, winners, state.isHost, null);
+                }
             } else if (data.status === 'gameover') {
                 renderGameOverScreen(playersList, state.isHost);
             }
@@ -1518,16 +1796,19 @@
             if (players.length < 3) return;
 
             sfx.click();
+            const roomCards = Array.isArray(state.onlineRoomData.roomCustomCards) ? state.onlineRoomData.roomCustomCards : [];
             let deck = [...(state.onlineRoomData.deck || [])];
-            if (deck.length === 0) deck = buildFullDeck();
-            const nextCard = deck.pop();
+            if (deck.length === 0) deck = buildFullDeck(roomCards);
+            const picked = normalizeCardObj(deck.pop());
 
             await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                 status: 'voting',
                 roundNumber: 1,
-                currentCard: nextCard,
+                currentCard: picked.text,
+                currentCategory: picked.category,
                 deck: deck,
                 votes: null,
+                tiebreaker: null,
                 updatedAt: Date.now()
             });
         };
@@ -1550,6 +1831,20 @@
             const maxVotes = Math.max(...Object.values(counts));
             const winners = playersList.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
 
+            if (winners.length > 1) {
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                    status: 'reveal',
+                    tiebreaker: {
+                        tiedIds: winners.map(w => w.id),
+                        choices: {},
+                        resolvedWinnerId: null,
+                        coinResult: null
+                    },
+                    updatedAt: Date.now()
+                });
+                return;
+            }
+
             const updatedPlayers = { ...data.players };
             winners.forEach(w => {
                 updatedPlayers[w.id].score = (updatedPlayers[w.id].score || 0) + 1;
@@ -1558,18 +1853,131 @@
             await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                 status: 'reveal',
                 players: updatedPlayers,
+                tiebreaker: null,
                 updatedAt: Date.now()
             });
         }
 
+        window.chooseCoinSide = async function(side) {
+            sfx.pop();
+            if (state.mode === 'local' && state.localTieState) {
+                if (!state.localTieState.tiedIds.includes(state.localPlayers[0]?.id) && state.localPlayers.length > 0) {
+                    const activeActor = state.localPlayers.find(p => state.localTieState.tiedIds.includes(p.id)) || state.localPlayers[0];
+                    state.localTieState.choices[activeActor.id] = side;
+                }
+                const choiceText = side === 'cara' ? '🪙 Cara' : '💩 Coroa';
+                document.getElementById('tiebreaker-choices-status').textContent = `Escolhido: ${choiceText}. Clica em Lançar Moeda!`;
+                return;
+            }
+
+            if (state.mode === 'online' && state.roomCode && state.onlineRoomData?.tiebreaker) {
+                const tb = state.onlineRoomData.tiebreaker;
+                if (!tb.tiedIds.includes(state.myPlayerId)) {
+                    showToast("Apenas os jogadores empatados escolhem Cara ou Coroa!", "info");
+                    return;
+                }
+                await rtdbPut(`amigos_rooms/${state.roomCode}/tiebreaker/choices/${state.myPlayerId}`, side);
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, { updatedAt: Date.now() });
+            }
+        };
+
+        window.flipTiebreakerCoin = async function() {
+            sfx.reveal();
+            const flipSide = Math.random() < 0.5 ? 'cara' : 'coroa';
+            const flipLabel = flipSide === 'cara' ? '🪙 CARA' : '💩 COROA';
+
+            if (state.mode === 'local' && state.localTieState) {
+                const tiedPlayers = state.localPlayers.filter(p => state.localTieState.tiedIds.includes(p.id));
+                const matching = tiedPlayers.filter(p => state.localTieState.choices[p.id] === flipSide);
+                const chosenWinner = matching.length > 0
+                    ? matching[Math.floor(Math.random() * matching.length)]
+                    : tiedPlayers[Math.floor(Math.random() * tiedPlayers.length)];
+
+                chosenWinner.score = (chosenWinner.score || 0) + 1;
+                state.localTieState.resolvedWinnerId = chosenWinner.id;
+                state.localTieState.coinResult = flipSide;
+
+                showToast(`Saiu ${flipLabel}! ${chosenWinner.name} leva o +1 💩`, 'success');
+                const counts = {};
+                state.localPlayers.forEach(p => counts[p.id] = 0);
+                Object.values(state.roundVotes).forEach(targetId => {
+                    if (counts[targetId] !== undefined) counts[targetId]++;
+                });
+                renderRevealScreen(state.currentCardText, state.localPlayers, counts, [chosenWinner], true, state.localTieState);
+                return;
+            }
+
+            if (state.mode === 'online' && state.isHost && state.roomCode && state.onlineRoomData?.tiebreaker) {
+                const tb = state.onlineRoomData.tiebreaker;
+                const choices = tb.choices || {};
+                const allPlayers = Object.values(state.onlineRoomData.players || {});
+                const tiedPlayers = allPlayers.filter(p => tb.tiedIds.includes(p.id));
+                const matching = tiedPlayers.filter(p => choices[p.id] === flipSide);
+                const chosenWinner = matching.length > 0
+                    ? matching[Math.floor(Math.random() * matching.length)]
+                    : tiedPlayers[Math.floor(Math.random() * tiedPlayers.length)];
+
+                const updatedPlayers = { ...state.onlineRoomData.players };
+                if (chosenWinner && updatedPlayers[chosenWinner.id]) {
+                    updatedPlayers[chosenWinner.id].score = (updatedPlayers[chosenWinner.id].score || 0) + 1;
+                }
+
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                    players: updatedPlayers,
+                    tiebreaker: {
+                        ...tb,
+                        coinResult: flipSide,
+                        resolvedWinnerId: chosenWinner ? chosenWinner.id : null
+                    },
+                    updatedAt: Date.now()
+                });
+                showToast(`Saiu ${flipLabel}!`, 'info');
+            }
+        };
+
         // =========================================================================
         // 8. ECRÃS PARTILHADOS (REVELAÇÃO, PLACAR & FIM DE JOGO)
         // =========================================================================
-        function renderRevealScreen(questionText, playersList, counts, winners, canAdvance) {
+        function renderRevealScreen(questionText, playersList, counts, winners, canAdvance, tiebreaker = null) {
             document.getElementById('reveal-question-recap').textContent = `"${questionText}"`;
-            document.getElementById('round-winner-names').textContent = winners.length > 0
-                ? winners.map(w => w.name).join(' & ')
-                : 'Empate técnico!';
+            const tiePanel = document.getElementById('tiebreaker-coin-panel');
+            const winnerIcon = document.getElementById('round-winner-icon');
+            const winnerSub = document.getElementById('round-winner-sub');
+
+            if (tiebreaker && !tiebreaker.resolvedWinnerId) {
+                winnerIcon.textContent = '⚖️🪙';
+                document.getElementById('round-winner-names').textContent = 'Empate!';
+                winnerSub.textContent = 'Desempate por Cara ou Coroa';
+                tiePanel.classList.remove('hidden');
+
+                const tiedNames = playersList
+                    .filter(p => (tiebreaker.tiedIds || []).includes(p.id))
+                    .map(p => p.name);
+                document.getElementById('tiebreaker-players-text').textContent = `Empatados: ${tiedNames.join(' vs ')}`;
+
+                const choices = tiebreaker.choices || {};
+                const statusLines = playersList
+                    .filter(p => (tiebreaker.tiedIds || []).includes(p.id))
+                    .map(p => {
+                        const c = choices[p.id];
+                        return `${p.name}: ${c ? (c === 'cara' ? '🪙 Cara' : '💩 Coroa') : '⏳ a escolher'}`;
+                    });
+                document.getElementById('tiebreaker-choices-status').textContent = statusLines.join(' · ');
+
+                const flipBtn = document.getElementById('btn-flip-coin');
+                const waitHost = document.getElementById('tiebreaker-wait-host');
+                flipBtn.classList.toggle('hidden', !canAdvance);
+                waitHost.classList.toggle('hidden', canAdvance);
+            } else {
+                tiePanel.classList.add('hidden');
+                winnerIcon.textContent = tiebreaker?.coinResult ? (tiebreaker.coinResult === 'cara' ? '🪙💩' : '💩👑') : '💩👑';
+                document.getElementById('round-winner-names').textContent = winners.length > 0
+                    ? winners.map(w => w.name).join(' & ')
+                    : 'Sem votos';
+                winnerSub.textContent = winners.length > 0
+                    ? (tiebreaker?.coinResult ? `Decidido no ${tiebreaker.coinResult.toUpperCase()} · +1 Ponto de Bosta!` : '+1 Ponto de Bosta atribuído!')
+                    : 'Ninguém levou pontos esta ronda.';
+            }
 
             const totalVotes = Math.max(1, Object.values(counts).reduce((a, b) => a + b, 0));
             const sorted = [...playersList].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
@@ -1594,8 +2002,11 @@
             const hasChampion = playersList.some(p => p.score >= state.targetScore);
             const nextBtn = document.getElementById('btn-next-round');
             const waitMsg = document.getElementById('reveal-wait-host');
+            const pendingTie = Boolean(tiebreaker && !tiebreaker.resolvedWinnerId);
 
             nextBtn.textContent = hasChampion ? 'Ver Campeão Final 🏆' : 'Próxima Carta ➡️';
+            nextBtn.disabled = pendingTie;
+            nextBtn.classList.toggle('opacity-40', pendingTie);
             nextBtn.classList.toggle('hidden', !canAdvance);
             waitMsg.classList.toggle('hidden', canAdvance);
 
@@ -1622,16 +2033,19 @@
                         updatedAt: Date.now()
                     });
                 } else {
+                    const roomCards = Array.isArray(state.onlineRoomData.roomCustomCards) ? state.onlineRoomData.roomCustomCards : [];
                     let deck = [...(state.onlineRoomData.deck || [])];
-                    if (deck.length === 0) deck = buildFullDeck();
-                    const nextCard = deck.pop();
+                    if (deck.length === 0) deck = buildFullDeck(roomCards);
+                    const picked = normalizeCardObj(deck.pop());
 
                     await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                         status: 'voting',
                         roundNumber: (state.onlineRoomData.roundNumber || 1) + 1,
-                        currentCard: nextCard,
+                        currentCard: picked.text,
+                        currentCategory: picked.category,
                         deck: deck,
                         votes: null,
+                        tiebreaker: null,
                         updatedAt: Date.now()
                     });
                 }
@@ -1651,15 +2065,21 @@
             document.getElementById('champion-name').textContent = champions.map(c => c.name).join(' & ');
             document.getElementById('champion-score').textContent = topScore;
 
-            document.getElementById('final-leaderboard').innerHTML = sorted.map((p, idx) => `
-                <div class="flex items-center justify-between py-2 px-3 rounded-xl ${idx === 0 ? 'bg-yellow-400/15 border border-yellow-400/40' : 'bg-zinc-900/80'}">
-                    <div class="flex items-center gap-2.5">
-                        <span class="font-display font-black text-sm ${idx === 0 ? 'text-yellow-400' : 'text-zinc-500'}">#${idx + 1}</span>
-                        <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+            document.getElementById('final-leaderboard').innerHTML = sorted.map((p, idx) => {
+                const rankLabel = getRankTitle(p.score || 0, state.targetScore, idx === 0);
+                return `
+                    <div class="flex items-center justify-between py-2.5 px-3 rounded-xl ${idx === 0 ? 'bg-yellow-400/15 border border-yellow-400/40' : 'bg-zinc-900/80'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-display font-black text-sm ${idx === 0 ? 'text-yellow-400' : 'text-zinc-500'}">#${idx + 1}</span>
+                            <div class="truncate">
+                                <div class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</div>
+                                <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(rankLabel)}</div>
+                            </div>
+                        </div>
+                        <span class="font-display font-black text-sm text-pink-400 ml-2 shrink-0">${p.score || 0} 💩</span>
                     </div>
-                    <span class="font-display font-black text-sm text-pink-400">${p.score || 0} 💩</span>
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
             document.getElementById('btn-play-again').classList.toggle('hidden', !canRestart);
             showScreen('screen-gameover');
@@ -1674,15 +2094,18 @@
                 Object.values(state.onlineRoomData.players || {}).forEach(p => {
                     resetPlayers[p.id] = { ...p, score: 0 };
                 });
-                const deck = buildFullDeck();
-                const firstCard = deck.pop();
+                const roomCards = Array.isArray(state.onlineRoomData.roomCustomCards) ? state.onlineRoomData.roomCustomCards : [];
+                const deck = buildFullDeck(roomCards);
+                const firstPicked = normalizeCardObj(deck.pop());
                 await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                     status: 'voting',
                     roundNumber: 1,
                     players: resetPlayers,
                     deck: deck,
-                    currentCard: firstCard,
+                    currentCard: firstPicked.text,
+                    currentCategory: firstPicked.category,
                     votes: null,
+                    tiebreaker: null,
                     updatedAt: Date.now()
                 });
             }
@@ -1699,15 +2122,21 @@
                 const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
 
                 document.getElementById('modal-target-score').textContent = `${state.targetScore} 💩`;
-                document.getElementById('modal-scoreboard-list').innerHTML = sorted.map((p, idx) => `
-                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="font-display font-bold text-xs text-zinc-500">#${idx + 1}</span>
-                            <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+                document.getElementById('modal-scoreboard-list').innerHTML = sorted.map((p, idx) => {
+                    const badge = getRankTitle(p.score || 0, state.targetScore, idx === 0);
+                    return `
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="font-display font-bold text-xs text-zinc-500">#${idx + 1}</span>
+                                <div class="truncate">
+                                    <div class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</div>
+                                    <div class="text-[10px] text-zinc-400 truncate">${escapeHtml(badge)}</div>
+                                </div>
+                            </div>
+                            <span class="font-display font-black text-yellow-400 shrink-0">${p.score || 0} 💩</span>
                         </div>
-                        <span class="font-display font-black text-yellow-400">${p.score || 0} 💩</span>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
             modal.classList.toggle('hidden');
         };
