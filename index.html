@@ -902,17 +902,24 @@
         ];
 
         function showScreen(screenId) {
+            const currentActive = ALL_SCREENS.find(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+
             ALL_SCREENS.forEach(id => {
                 const el = document.getElementById(id);
-                if (el) {
-                    if (id === screenId) {
-                        el.classList.remove('hidden');
+                if (!el) return;
+                if (id === screenId) {
+                    const wasHidden = el.classList.contains('hidden');
+                    el.classList.remove('hidden');
+                    if (wasHidden && currentActive !== screenId) {
                         el.classList.remove('animate-pop-in');
                         void el.offsetWidth;
                         el.classList.add('animate-pop-in');
-                    } else {
-                        el.classList.add('hidden');
                     }
+                } else {
+                    el.classList.add('hidden');
                 }
             });
 
@@ -1599,11 +1606,25 @@
                 try {
                     const data = await rtdbGet(`amigos_rooms/${roomCode}`);
                     if (!data) return;
-                    const prevStatus = state.onlineRoomData ? state.onlineRoomData.status : null;
+                    const prevData = state.onlineRoomData;
+                    const prevStatus = prevData ? prevData.status : null;
+                    const signature = JSON.stringify({
+                        status: data.status,
+                        roundNumber: data.roundNumber,
+                        currentCard: data.currentCard,
+                        votes: data.votes || {},
+                        players: data.players || {},
+                        roomCustomCards: data.roomCustomCards || [],
+                        tieData: data.tieData || null,
+                        reactionKey: data.lastReaction?.key || ''
+                    });
                     state.onlineRoomData = data;
                     state.targetScore = data.targetScore || 5;
                     state.isHost = data.hostId === state.myPlayerId;
-                    syncOnlineUI(data, prevStatus);
+                    if (signature !== state.lastOnlineSignature) {
+                        state.lastOnlineSignature = signature;
+                        syncOnlineUI(data, prevStatus);
+                    }
                 } catch (e) {
                     // Falha pontual de rede ignorada no ciclo de polling
                 }
@@ -1689,6 +1710,7 @@
             const playersList = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
             const roomMax = Math.min(12, Math.max(3, parseInt(data.maxPlayers) || 12));
             state.maxPlayers = roomMax;
+            document.getElementById('header-round-info').textContent = `Ronda ${data.roundNumber || 1}`;
 
             if (data.lastReaction && data.lastReaction.key && data.lastReaction.key !== state.lastSeenReactionKey) {
                 state.lastSeenReactionKey = data.lastReaction.key;
@@ -1701,20 +1723,25 @@
                 if (catBadge) catBadge.textContent = CATEGORY_META[data.category || 'all']?.label || '🎲 Todas as Categorias';
                 document.getElementById('waiting-player-count').textContent = `${playersList.length} / ${roomMax} jogadores`;
 
-                document.getElementById('waiting-players-list').innerHTML = playersList.map(p => {
-                    const rank = getRankTitle(p.score || 0);
-                    return `
-                    <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 rounded-xl">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                            <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
-                            <span class="text-[11px] text-zinc-400">${rank.badge}</span>
-                            ${p.id === data.hostId ? '<span class="text-[10px] bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 px-2 py-0.5 rounded-full font-bold">ANFITRIÃO</span>' : ''}
-                            ${p.id === state.myPlayerId ? '<span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full font-bold">TU</span>' : ''}
+                const playersSignature = playersList.map(p => `${p.id}:${p.name}:${p.score || 0}:${p.id === data.hostId}`).join('|');
+                const playersContainer = document.getElementById('waiting-players-list');
+                if (playersContainer.dataset.sig !== playersSignature) {
+                    playersContainer.dataset.sig = playersSignature;
+                    playersContainer.innerHTML = playersList.map(p => {
+                        const rank = getRankTitle(p.score || 0);
+                        return `
+                        <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800 px-3.5 py-2.5 rounded-xl">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                                <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+                                <span class="text-[11px] text-zinc-400">${rank.badge}</span>
+                                ${p.id === data.hostId ? '<span class="text-[10px] bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 px-2 py-0.5 rounded-full font-bold">ANFITRIÃO</span>' : ''}
+                                ${p.id === state.myPlayerId ? '<span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full font-bold">TU</span>' : ''}
+                            </div>
                         </div>
-                    </div>
-                `;
-                }).join('');
+                    `;
+                    }).join('');
+                }
 
                 renderRoomCustomCardsUI(data.roomCustomCards || []);
 
@@ -1748,24 +1775,34 @@
                     document.getElementById('voting-options-container').classList.add('hidden');
                     document.getElementById('online-voted-wait').classList.remove('hidden');
                     document.getElementById('online-vote-progress').textContent = `${votedIds.length} de ${playersList.length} amigos já votaram...`;
-                    document.getElementById('online-voters-status').innerHTML = playersList.map(p => {
-                        const hasVoted = Boolean(votes[p.id]);
-                        return `
-                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${hasVoted ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
-                                ${hasVoted ? '✓' : '•••'} ${escapeHtml(p.name)}
-                            </span>
-                        `;
-                    }).join('');
+                    const statusSig = playersList.map(p => `${p.id}:${Boolean(votes[p.id])}`).join('|');
+                    const statusBox = document.getElementById('online-voters-status');
+                    if (statusBox.dataset.sig !== statusSig) {
+                        statusBox.dataset.sig = statusSig;
+                        statusBox.innerHTML = playersList.map(p => {
+                            const hasVoted = Boolean(votes[p.id]);
+                            return `
+                                <span class="px-3 py-1 rounded-full text-xs font-bold border ${hasVoted ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
+                                    ${hasVoted ? '✓' : '•••'} ${escapeHtml(p.name)}
+                                </span>
+                            `;
+                        }).join('');
+                    }
                 } else {
                     document.getElementById('online-voted-wait').classList.add('hidden');
                     document.getElementById('voting-options-container').classList.remove('hidden');
                     document.getElementById('voting-instruction').textContent = 'Escolhe quem merece levar com esta:';
-                    document.getElementById('voting-candidates-grid').innerHTML = playersList.map(target => `
-                        <button type="button" onclick="castOnlineVote('${target.id}')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-white flex items-center justify-between transition">
-                            <span>${escapeHtml(target.name)}</span>
-                            <span class="text-lg">💩</span>
-                        </button>
-                    `).join('');
+                    const grid = document.getElementById('voting-candidates-grid');
+                    const candSig = playersList.map(p => `${p.id}:${p.name}`).join('|');
+                    if (grid.dataset.sig !== candSig) {
+                        grid.dataset.sig = candSig;
+                        grid.innerHTML = playersList.map(target => `
+                            <button type="button" onclick="castOnlineVote('${target.id}')" class="btn-party bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-white flex items-center justify-between transition">
+                                <span>${escapeHtml(target.name)}</span>
+                                <span class="text-lg">💩</span>
+                            </button>
+                        `).join('');
+                    }
                 }
 
                 showScreen('screen-voting');
