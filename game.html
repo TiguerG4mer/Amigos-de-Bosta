@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Amigos de Bosta - Edição Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <!-- Font Awesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti para celebrações -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --neon-pink: #ff007f;
+            --neon-purple: #8a2be2;
+            --neon-cyan: #00f3ff;
+            --neon-yellow: #ffe600;
+            --bg-dark: #09090b;
+            --card-bg: #18181b;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(255, 0, 127, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(138, 43, 226, 0.2) 0%, transparent 45%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Efeitos Néon e Sombras */
+        .neon-border-pink {
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4), inset 0 0 10px rgba(255, 0, 127, 0.2);
+            border: 2px solid var(--neon-pink);
+        }
+
+        .neon-border-cyan {
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4), inset 0 0 10px rgba(0, 243, 255, 0.2);
+            border: 2px solid var(--neon-cyan);
+        }
+
+        .neon-text-pink {
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.7), 0 0 20px rgba(255, 0, 127, 0.5);
+        }
+
+        .neon-text-yellow {
+            text-shadow: 0 0 10px rgba(255, 230, 0, 0.7), 0 0 20px rgba(255, 230, 0, 0.4);
+        }
+
+        /* Botões Estilo Jogo de Festa */
+        .btn-party {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-party:active {
+            transform: scale(0.95);
+        }
+
+        .btn-gradient-pink {
+            background: linear-gradient(135deg, #ff007f 0%, #b800e6 100%);
+            box-shadow: 0 6px 0 #7a0099, 0 10px 20px rgba(255, 0, 127, 0.4);
+        }
+        .btn-gradient-pink:active {
+            box-shadow: 0 2px 0 #7a0099, 0 4px 10px rgba(255, 0, 127, 0.4);
+            transform: translateY(4px);
+        }
+
+        .btn-gradient-cyan {
+            background: linear-gradient(135deg, #00f3ff 0%, #0077ff 100%);
+            box-shadow: 0 6px 0 #004499, 0 10px 20px rgba(0, 243, 255, 0.3);
+            color: #09090b;
+        }
+        .btn-gradient-cyan:active {
+            box-shadow: 0 2px 0 #004499, 0 4px 10px rgba(0, 243, 255, 0.3);
+            transform: translateY(4px);
+        }
+
+        .btn-gradient-yellow {
+            background: linear-gradient(135deg, #ffe600 0%, #ff9900 100%);
+            box-shadow: 0 6px 0 #b36b00, 0 10px 20px rgba(255, 230, 0, 0.3);
+            color: #09090b;
+        }
+        .btn-gradient-yellow:active {
+            box-shadow: 0 2px 0 #b36b00, 0 4px 10px rgba(255, 230, 0, 0.3);
+            transform: translateY(4px);
+        }
+
+        /* Carta 3D Flip */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Animações Personalizadas */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 0, 127, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(255, 0, 127, 0.9), 0 0 45px rgba(138, 43, 226, 0.6); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121215;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Notificação Toast Personalizada (Substitui alert/confirm) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Cabeçalho Superior -->
+    <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between z-20">
+        <button id="btn-home" onclick="confirmQuitGame()" class="hidden text-zinc-400 hover:text-white bg-zinc-900/90 border border-zinc-800 px-3 py-2 rounded-xl text-sm font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-house"></i> <span class="hidden sm:inline">Menu</span>
+        </button>
+
+        <div id="header-room-badge" class="hidden bg-zinc-900/90 border border-cyan-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2 cursor-pointer" onclick="copyRoomCode()">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            <span class="text-xs text-zinc-400 uppercase font-bold">Sala:</span>
+            <span id="header-room-code" class="font-display font-bold text-cyan-400 tracking-wider">----</span>
+            <i class="fa-regular fa-copy text-xs text-zinc-400 ml-1"></i>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+            <button id="btn-scoreboard-toggle" onclick="toggleScoreboardModal()" class="hidden bg-zinc-900/90 border border-yellow-500/40 text-yellow-400 px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 hover:bg-zinc-800 transition">
+                <span>💩</span>
+                <span id="header-round-info">Ronda 1</span>
+            </button>
+
+            <button id="btn-sound" onclick="toggleSound()" class="bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:text-white w-10 h-10 rounded-xl flex items-center justify-center transition" title="Som">
+                <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Área Principal do Jogo -->
+    <main class="flex-1 w-full max-w-xl mx-auto px-4 pb-8 flex flex-col justify-center">
+
+        <!-- =========================================================
+             ECRÃ 1: MENU PRINCIPAL
+        ========================================================= -->
+        <section id="screen-home" class="animate-pop-in flex flex-col items-center text-center my-auto py-4">
+            <div class="relative mb-4 animate-float">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-tr from-pink-600 via-purple-600 to-cyan-500 p-1 shadow-2xl rotate-3">
+                    <div class="w-full h-full bg-zinc-950 rounded-[20px] flex items-center justify-center text-5xl sm:text-6xl">
+                        💩
+                    </div>
+                </div>
+                <span class="absolute -top-2 -right-3 bg-yellow-400 text-zinc-950 text-xs font-black px-2.5 py-1 rounded-full uppercase tracking-wider rotate-12 shadow-lg">
+                    PT-PT 🇵🇹
+                </span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl font-black tracking-tight uppercase leading-none mb-2">
+                Amigos de <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-fuchsia-500 to-yellow-400 neon-text-pink">Bosta</span>
+            </h1>
+            <p class="text-zinc-400 text-sm sm:text-base max-w-sm mb-8">
+                O jogo de festa onde descobres o que os teus amigos realmente pensam de ti. Sem filtros!
+            </p>
+
+            <!-- Botões de Modo de Jogo -->
+            <div class="w-full space-y-4">
+                <button onclick="openLocalSetup()" class="btn-party btn-gradient-pink w-full py-4 px-6 rounded-2xl font-bold text-lg text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3.5 text-left">
+                        <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl">
+                            📱
+                        </div>
+                        <div>
+                            <div class="leading-tight">Jogar Aqui (Local)</div>
+                            <div class="text-xs font-normal text-pink-100 opacity-90">Passa o telemóvel entre amigos</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right opacity-80"></i>
+                </button>
+
+                <button onclick="openOnlineLobby()" class="btn-party btn-gradient-cyan w-full py-4 px-6 rounded-2xl font-bold text-lg flex items-center justify-between">
+                    <div class="flex items-center gap-3.5 text-left">
+                        <div class="w-11 h-11 rounded-xl bg-black/15 flex items-center justify-center text-2xl">
+                            🌐
+                        </div>
+                        <div>
+                            <div class="leading-tight">Sala Online</div>
+                            <div class="text-xs font-normal text-zinc-900 opacity-85">Cada um vota no seu telemóvel</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right opacity-80"></i>
+                </button>
+
+                <button onclick="openCustomCardsModal()" class="w-full py-3.5 px-5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-layer-group text-yellow-400"></i>
+                    <span>Baralho & Cartas Personalizadas (<span id="deck-count-badge">60</span>)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ECRÃ 2: CONFIGURAÇÃO JOGO LOCAL
+        ========================================================= -->
+        <section id="screen-local-setup" class="hidden animate-pop-in flex flex-col gap-5">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display text-2xl font-bold flex items-center gap-2">
+                        <span>👥</span> Jogadores
+                    </h2>
+                    <span id="local-player-count" class="text-xs font-bold bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full">0 / 12</span>
+                </div>
+
+                <!-- Adicionar Jogador -->
+                <form onsubmit="addLocalPlayer(event)" class="flex gap-2 mb-4">
+                    <input type="text" id="local-player-input" maxlength="16" placeholder="Nome do amigo..." class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-pink-500 rounded-xl px-4 py-3 text-white placeholder-zinc-500 outline-none font-medium">
+                    <button type="submit" class="btn-party bg-pink-600 hover:bg-pink-500 text-white font-bold px-5 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-plus text-lg"></i>
+                    </button>
+                </form>
+
+                <!-- Lista de Jogadores -->
+                <div id="local-players-list" class="flex flex-wrap gap-2 min-h-[64px] max-h-48 overflow-y-auto p-1">
+                    <!-- Preenchido via JS -->
+                </div>
+                <p id="local-min-warning" class="text-xs text-zinc-500 mt-2">
+                    <i class="fa-solid fa-circle-info mr-1"></i> Adiciona pelo menos 3 jogadores para começar.
+                </p>
+            </div>
+
+            <!-- Definições da Partida -->
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                <h3 class="font-display text-lg font-bold text-zinc-200">⚙️ Regras da Partida</h3>
+
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400 block mb-2">
+                        Pontos de 💩 para ganhar o título:
+                    </label>
+                    <div class="grid grid-cols-4 gap-2" id="local-target-score-selector">
+                        <button type="button" onclick="setTargetScore(3)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="3">3 💩</button>
+                        <button type="button" onclick="setTargetScore(5)" class="target-btn py-2.5 rounded-xl font-bold border-2 border-pink-500 bg-pink-500/20 text-white" data-score="5">5 💩</button>
+                        <button type="button" onclick="setTargetScore(7)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="7">7 💩</button>
+                        <button type="button" onclick="setTargetScore(10)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="10">10 💩</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400 block mb-2">
+                        Modo de Votação Local:
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="mode-secret-btn" onclick="setLocalVoteMode('secret')" class="p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 text-left transition">
+                            <div class="font-bold text-sm text-cyan-300">🤫 Voto Secreto</div>
+                            <div class="text-[11px] text-zinc-300 mt-0.5">Passa o telemóvel a cada um</div>
+                        </button>
+                        <button type="button" id="mode-group-btn" onclick="setLocalVoteMode('group')" class="p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition">
+                            <div class="font-bold text-sm text-zinc-300">🗣️ Apontar / Rápido</div>
+                            <div class="text-[11px] text-zinc-400 mt-0.5">Todos apontam e escolhem o alvo</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-start-local" onclick="startLocalGame()" disabled class="btn-party btn-gradient-pink w-full py-4 rounded-2xl font-black text-lg uppercase tracking-wide text-white disabled:opacity-40 disabled:pointer-events-none">
+                Começar a Festa 🔥
+            </button>
+        </section>
+
+        <!-- =========================================================
+             ECRÃ 3: LOBBY ONLINE (CRIAR / ENTRAR SALA)
+        ========================================================= -->
+        <section id="screen-online-lobby" class="hidden animate-pop-in flex flex-col gap-5">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-6 shadow-xl">
+                <h2 class="font-display text-2xl font-bold mb-1">🌐 Sala Online</h2>
+                <p class="text-xs text-zinc-400 mb-5">Joga à distância ou na mesma sala com cada um no seu telemóvel.</p>
+
+                <label class="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-1.5">O teu Nome / Alcunha</label>
+                <input type="text" id="online-player-name" maxlength="16" placeholder="Ex: Zé da Esquina" class="w-full bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded-xl px-4 py-3 text-white placeholder-zinc-500 outline-none font-semibold mb-5">
+
+                <!-- Criar Sala -->
+                <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-bold text-sm text-pink-400">Criar Nova Sala</span>
+                        <select id="online-target-score" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none">
+                            <option value="3">Meta: 3 💩</option>
+                            <option value="5" selected>Meta: 5 💩</option>
+                            <option value="7">Meta: 7 💩</option>
+                            <option value="10">Meta: 10 💩</option>
+                        </select>
+                    </div>
+                    <button onclick="createOnlineRoom()" id="btn-create-room" class="btn-party btn-gradient-pink w-full py-3.5 rounded-xl font-bold text-white text-sm uppercase tracking-wider">
+                        Criar Sala & Gerar Código
+                    </button>
+                </div>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-zinc-800"></div>
+                    <span class="flex-shrink mx-3 text-xs text-zinc-500 font-bold uppercase">OU</span>
+                    <div class="flex-grow border-t border-zinc-800"></div>
+                </div>
+
+                <!-- Entrar numa Sala -->
+                <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 mt-2">
+                    <label class="font-bold text-sm text-cyan-400 block mb-2">Entrar com Código</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="online-room-code-input" maxlength="5" placeholder="CÓDIGO" class="w-1/2 bg-zinc-900 border border-zinc-700 focus:border-cyan-400 rounded-xl px-3 py-3 text-center font-display font-black text-xl tracking-widest uppercase text-cyan-300 placeholder-zinc-600 outline-none">
+                        <button onclick="joinOnlineRoom()" id="btn-join-room" class="btn-party btn-gradient-cyan w-1/2 py-3 rounded-xl font-black text-sm uppercase tracking-wider">
+                            Entrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ECRÃ 4: SALA DE ESPERA ONLINE
+        ========================================================= -->
+        <section id="screen-online-waiting" class="hidden animate-pop-in flex flex-col gap-5">
+            <div class="bg-zinc-900/90 border border-cyan-500/30 rounded-3xl p-6 text-center shadow-xl">
+                <span class="text-xs font-bold uppercase tracking-widest text-zinc-400">Código da Sala</span>
+                <div onclick="copyRoomCode()" class="my-2 inline-flex items-center gap-3 bg-zinc-950 border-2 border-dashed border-cyan-400/60 px-6 py-3 rounded-2xl cursor-pointer hover:bg-zinc-900 transition">
+                    <span id="waiting-room-code" class="font-display text-4xl font-black tracking-widest text-cyan-400">-----</span>
+                    <i class="fa-regular fa-copy text-zinc-400"></i>
+                </div>
+                <p class="text-xs text-zinc-400">Partilha este código com os teus amigos para entrarem!</p>
+
+                <div class="mt-6 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase text-zinc-400">Jogadores na Sala</span>
+                        <span id="waiting-player-count" class="text-xs font-bold text-cyan-400">1 jogador</span>
+                    </div>
+                    <div id="waiting-players-list" class="space-y-2 max-h-56 overflow-y-auto">
+                        <!-- Lista dinâmica -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="waiting-host-controls" class="hidden">
+                <button id="btn-start-online" onclick="startOnlineGame()" class="btn-party btn-gradient-pink w-full py-4 rounded-2xl font-black text-lg uppercase tracking-wider text-white">
+                    Iniciar Jogo (Mín. 3) 🚀
+                </button>
+            </div>
+            <div id="waiting-guest-msg" class="hidden text-center bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 text-sm text-zinc-300">
+                <i class="fa-solid fa-spinner fa-spin text-cyan-400 mr-2"></i>
+                À espera que o anfitrião inicie a partida...
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ECRÃ 5: PASSA O TELEMÓVEL (VOTO SECRETO LOCAL)
+        ========================================================= -->
+        <section id="screen-pass-phone" class="hidden animate-pop-in flex flex-col items-center text-center my-auto">
+            <div class="w-full bg-zinc-900/95 neon-border-pink rounded-3xl p-7 sm:p-9 shadow-2xl">
+                <div class="w-20 h-20 rounded-full bg-pink-500/20 border-2 border-pink-500 flex items-center justify-center text-4xl mx-auto mb-4 animate-bounce">
+                    🙈
+                </div>
+                <p class="text-xs font-bold uppercase tracking-widest text-pink-400 mb-1">Votação Secreta</p>
+                <h2 class="text-xl text-zinc-300 font-semibold mb-2">Passa o telemóvel a:</h2>
+                <div id="pass-player-name" class="font-display text-3xl sm:text-4xl font-black text-white bg-zinc-950 py-3 px-5 rounded-2xl border border-zinc-800 mb-6 truncate">
+                    Jogador
+                </div>
+                <p class="text-xs text-zinc-400 mb-6">
+                    Ninguém pode espreitar! Carrega no botão apenas quando fores tu a segurar no ecrã.
+                </p>
+                <button onclick="revealVotingScreenForCurrentPlayer()" class="btn-party btn-gradient-pink w-full py-4 rounded-2xl font-black text-lg uppercase tracking-wide text-white">
+                    Sou eu! Ver Carta 👀
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ECRÃ 6: RONDA ATIVA (CARTA + VOTAÇÃO)
+        ========================================================= -->
+        <section id="screen-round" class="hidden animate-pop-in flex flex-col gap-5">
+            <!-- Carta de Pergunta Estilo Party Card -->
+            <div class="perspective-1000 w-full">
+                <div id="question-card-inner" class="card-inner relative w-full">
+                    <div class="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border-2 border-pink-500/70 rounded-3xl p-6 sm:p-7 shadow-[0_15px_35px_rgba(255,0,127,0.2)] relative overflow-hidden">
+                        <!-- Marca d'água decorativa -->
+                        <div class="absolute -right-4 -bottom-6 text-8xl opacity-5 pointer-events-none select-none">💩</div>
+
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="bg-pink-500/20 text-pink-400 border border-pink-500/30 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full">
+                                Carta #<span id="card-number">1</span>
+                            </span>
+                            <span id="card-category-badge" class="text-xs font-bold text-zinc-400">
+                                🔥 Clássica
+                            </span>
+                        </div>
+
+                        <h2 id="question-text" class="font-display text-2xl sm:text-3xl font-bold leading-snug text-white min-h-[100px] flex items-center">
+                            Quem é o mais provável de ser preso por uma estupidez?
+                        </h2>
+
+                        <div class="mt-5 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
+                            <span>Amigos de Bosta</span>
+                            <span id="voter-indicator" class="font-bold text-cyan-400">A tua vez de votar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Seleção de Voto -->
+            <div id="voting-area" class="bg-zinc-900/90 border border-zinc-800 rounded-3xl p-5 shadow-xl">
+                <h3 id="voting-instruction" class="text-sm font-bold text-zinc-300 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-hand-pointer text-pink-500"></i>
+                    <span>Escolhe quem merece levar com esta:</span>
+                </h3>
+
+                <div id="vote-candidates-grid" class="grid grid-cols-2 gap-2.5">
+                    <!-- Botões dos jogadores gerados por JS -->
+                </div>
+            </div>
+
+            <!-- Estado de Espera Online (depois de votar) -->
+            <div id="online-voted-wait" class="hidden bg-zinc-900/90 border border-cyan-500/40 rounded-3xl p-6 text-center shadow-xl">
+                <div class="text-4xl mb-2">⏳</div>
+                <h3 class="font-display text-xl font-bold text-white mb-1">Voto Registado!</h3>
+                <p id="online-vote-progress" class="text-sm text-cyan-400 font-semibold mb-4">
+                    2 de 4 amigos já votaram...
+                </p>
+                <div id="online-voters-status" class="flex flex-wrap justify-center gap-2">
+                    <!-- Badges de quem já votou -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ECRÃ 7: REVELAÇÃO DOS RESULTADOS DA RONDA
+        ========================================================= -->
+        <section id="screen-reveal" class="hidden animate-pop-in flex flex-col gap-5">
+            <div class="bg-zinc-900/95 border-2 border-yellow-400/80 rounded-3xl p-6 text-center shadow-[0_0_30px_rgba(255,230,0,0.2)] relative overflow-hidden">
+                <span class="inline-block bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3">
+                    O Povo Decidiu!
+                </span>
+
+                <p id="reveal-question-recap" class="text-xs sm:text-sm text-zinc-400 italic mb-4 px-2">
+                    "Quem seria o primeiro a morrer num filme de terror?"
+                </p>
+
+                <!-- Vencedor(es) da Ronda -->
+                <div id="round-winner-box" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 mb-5">
+                    <div class="text-4xl mb-1">💩👑</div>
+                    <div id="round-winner-names" class="font-display text-2xl sm:text-3xl font-black text-yellow-400 neon-text-yellow">
+                        Nome do Vencedor
+                    </div>
+                    <div class="text-xs font-bold text-pink-400 mt-1">
+                        +1 Ponto de Bosta atribuído!
+                    </div>
+                </div>
+
+                <!-- Barras de Contagem de Votos -->
+                <div class="text-left space-y-3" id="vote-results-bars">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+
+            <button id="btn-next-round" onclick="handleNextRound()" class="btn-party btn-gradient-yellow w-full py-4 rounded-2xl font-black text-lg uppercase tracking-wider">
+                Próxima Carta ➡️
+            </button>
+            <p id="reveal-wait-host" class="hidden text-center text-xs text-zinc-400">
+                À espera que o anfitrião avance para a próxima ronda...
+            </p>
+        </section>
+
+        <!-- =========================================================
+             ECRÃ 8: FIM DE JOGO (CAMPEÃO DE MERDA)
+        ========================================================= -->
+        <section id="screen-gameover" class="hidden animate-pop-in flex flex-col items-center text-center my-auto">
+            <div class="w-full bg-zinc-900/95 border-2 border-pink-500 rounded-3xl p-7 shadow-2xl">
+                <div class="text-6xl mb-3 animate-bounce">🏆💩</div>
+                <span class="bg-pink-600 text-white text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full">
+                    Título Oficial Atribuído
+                </span>
+
+                <h2 class="text-lg text-zinc-300 font-semibold mt-4">O Maior Amigo de Bosta é:</h2>
+                <div id="champion-name" class="font-display text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-500 to-cyan-400 my-2 py-1">
+                    VENCEDOR
+                </div>
+                <p class="text-sm text-zinc-400 mb-6">
+                    Parabéns (ou não), atingiste os <span id="champion-score" class="text-white font-bold">5</span> pontos de bosta!
+                </p>
+
+                <!-- Pódio / Classificação Final -->
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 mb-6 text-left">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Classificação Final</h3>
+                    <div id="final-leaderboard" class="space-y-2">
+                        <!-- Lista final -->
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button id="btn-play-again" onclick="restartGame()" class="btn-party btn-gradient-pink flex-1 py-3.5 rounded-xl font-black text-white uppercase tracking-wide">
+                        Jogar Outra Vez 🔄
+                    </button>
+                    <button onclick="returnToMainMenu()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold py-3.5 px-5 rounded-xl transition">
+                        Menu Inicial
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         MODAL: PLACAR EM TEMPO REAL
+    ========================================================= -->
+    <div id="modal-scoreboard" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-md p-6 animate-pop-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold flex items-center gap-2">
+                    <span>📊</span> Classificação
+                </h3>
+                <button onclick="toggleScoreboardModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-400 mb-4">
+                Objetivo: Primeiro a chegar aos <strong id="modal-target-score" class="text-yellow-400">5 💩</strong> ganha o título!
+            </p>
+            <div id="modal-scoreboard-list" class="space-y-2.5 max-h-72 overflow-y-auto">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: GERIR BARALHO & CARTAS PERSONALIZADAS
+    ========================================================= -->
+    <div id="modal-custom-cards" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-md p-6 animate-pop-in flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display text-xl font-bold flex items-center gap-2">
+                    <span>🃏</span> Baralho de Cartas
+                </h3>
+                <button onclick="closeCustomCardsModal()" class="w-8 h-8 rounded-full bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-zinc-400 mb-4">
+                O jogo inclui <strong class="text-white" id="default-cards-count">60</strong> cartas em PT-PT. Adiciona as tuas próprias piadas internas do grupo!
+            </p>
+
+            <form onsubmit="addCustomCard(event)" class="flex flex-col gap-2 mb-4">
+                <textarea id="custom-card-input" rows="2" maxlength="140" placeholder="Ex: Quem é o mais provável de fingir que está doente para não pagar o jantar?" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl p-3 text-sm text-white placeholder-zinc-500 outline-none resize-none"></textarea>
+                <button type="submit" class="btn-party btn-gradient-yellow py-2.5 rounded-xl font-bold text-sm uppercase tracking-wider">
+                    + Adicionar Carta ao Baralho
+                </button>
+            </form>
+
+            <div class="text-xs font-bold uppercase text-zinc-400 mb-2 flex justify-between">
+                <span>As Tuas Cartas Personalizadas</span>
+                <span id="custom-cards-counter" class="text-yellow-400">0</span>
+            </div>
+
+            <div id="custom-cards-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                <div class="text-center text-xs text-zinc-500 py-6">Ainda não criaste cartas personalizadas.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: CONFIRMAÇÃO SAIR DO JOGO
+    ========================================================= -->
+    <div id="modal-confirm-quit" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-3xl w-full max-w-sm p-6 text-center animate-pop-in">
+            <div class="text-4xl mb-2">🚪</div>
+            <h3 class="font-display text-xl font-bold mb-2">Sair da Partida?</h3>
+            <p class="text-xs text-zinc-400 mb-6">Se saíres agora, o progresso desta partida será perdido.</p>
+            <div class="flex gap-3">
+                <button onclick="closeQuitModal()" class="flex-1 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-sm">Cancelar</button>
+                <button onclick="executeQuitGame()" class="flex-1 py-3 rounded-xl bg-pink-600 hover:bg-pink-500 font-bold text-sm text-white">Sair Mesmo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         SCRIPT PRINCIPAL (LÓGICA DO JOGO + FIREBASE + ÁUDIO)
+    ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. BARALHO EXTENSO EM PORTUGUÊS DE PORTUGAL (60 CARTAS HILARIANTES)
+        // =========================================================================
+        const DEFAULT_CARDS = [
+            "Quem é o mais provável de ser preso por uma estupidez completa?",
+            "Quem seria o primeiro a morrer num filme de terror?",
+            "Quem sobreviveria menos tempo numa ilha deserta?",
+            "Quem mandaria mensagem ao ex às 3 da manhã depois de dois copos?",
+            "Quem é o mais provável de se apaixonar por um(a) stripper ou barman?",
+            "Quem fingiria estar doente para escapar a um jantar combinado há semanas?",
+            "Quem tem mais probabilidade de gastar o ordenado todo em coisas inúteis no dia 1?",
+            "Quem seria expulso de um casamento por fazer uma figura triste?",
+            "Quem é o maior caloteiro do grupo na hora de dividir a conta?",
+            "Quem entraria facilmente num culto ou esquema em pirâmide?",
+            "Quem tem o histórico de pesquisas do Google mais perturbador?",
+            "Quem choraria para tentar safar-se de uma multa de trânsito?",
+            "Quem acabaria a noite a dormir na casa de banho de uma discoteca?",
+            "Quem é o mais provável de ficar famoso por um vídeo embaraçoso no TikTok?",
+            "Quem trairia o grupo primeiro num apocalipse zombie por uma lata de salsichas?",
+            "Quem leva mais tempo a arranjar-se e chega sempre atrasado a tudo?",
+            "Quem tem mais probabilidade de casar com alguém que conheceu há duas semanas em Las Vegas?",
+            "Quem é o pior condutor deste grupo (mesmo que ache que é o Ayrton Senna)?",
+            "Quem mandaria um áudio de 7 minutos só para dizer 'sim' ou 'não'?",
+            "Quem é o mais provável de ser banido de um restaurante 'all-you-can-eat'?",
+            "Quem guardaria um segredo durante exatamente 4 minutos antes de contar a toda a gente?",
+            "Quem seria capaz de vender um amigo por um bilhete VIP para um festival?",
+            "Quem tem mais probabilidade de adotar 15 gatos ou cães e cortar relações com humanos?",
+            "Quem discutiria com um funcionário de atendimento ao cliente por causa de 50 cêntimos?",
+            "Quem faria uma tatuagem horrível num impulso e arrepender-se-ia no dia seguinte?",
+            "Quem é o mais provável de enviar um print da conversa para a própria pessoa de quem estava a falar mal?",
+            "Quem adormece no sofá antes da meia-noite na Passagem de Ano?",
+            "Quem seria apanhado a roubar um copo ou cinzeiro de um bar?",
+            "Quem tem mais cara de quem já foi bloqueado por uma celebridade?",
+            "Quem sobreviveria melhor na prisão por fazer amizade com os guardas?",
+            "Quem é o mais dramático quando apanha uma simples constipação?",
+            "Quem tem mais probabilidade de cair num golpe do 'Príncipe da Nigéria' ou MB Way falso?",
+            "Quem iria a um encontro às cegas e fugiria pela janela da casa de banho?",
+            "Quem é o rei/rainha do 'ghosting' sem dar qualquer explicação?",
+            "Quem tem mais probabilidade de aparecer nas notícias da CMTV por um motivo absurdo?",
+            "Quem comeria comida que caiu ao chão há mais de 10 segundos sem pensar duas vezes?",
+            "Quem é o mais provável de esquecer o aniversário da própria mãe ou parceiro(a)?",
+            "Quem tentaria fazer uma manobra radical bêbado e partiria um braço?",
+            "Quem tem mais probabilidade de se tornar um político corrupto?",
+            "Quem levaria uma nega em público e fingiria que estava só a pedir as horas?",
+            "Quem é o maior 'stalker' profissional nas redes sociais?",
+            "Quem seria despedido na primeira semana de trabalho por responder torto ao chefe?",
+            "Quem tem mais probabilidade de perder o telemóvel, a carteira e as chaves na mesma noite?",
+            "Quem faria amizade com um sem-abrigo às 4 da manhã e convidava-o para casa?",
+            "Quem é o mais provável de chorar a ver um anúncio da Vodafone ou do Natal?",
+            "Quem acredita em horóscopos e culpa Mercúrio Retrógrado pelas suas péssimas decisões?",
+            "Quem tem mais probabilidade de ficar preso num elevador e entrar em pânico total em 30 segundos?",
+            "Quem pagaria um jantar caro e depois passaria o mês inteiro a comer atum com massa?",
+            "Quem é o mais provável de ter uma conta falsa no Instagram só para espiar os outros?",
+            "Quem seria o pior médico ou cirurgião possível?",
+            "Quem tem mais probabilidade de ser deportado de um país estrangeiro?",
+            "Quem ri nos momentos mais inapropriados (como num funeral ou reunião séria)?",
+            "Quem é o mais provável de trocar a família por um prémio de 10.000 euros?",
+            "Quem tem a pior pontaria na vida e no amor?",
+            "Quem ficaria sem bateria no telemóvel no momento exato em que precisava do Uber?",
+            "Quem é o mais provável de se inscrever num reality show tipo 'Big Brother' ou 'Casados à Primeira Vista'?",
+            "Quem tentaria negociar o preço numa loja da Zara ou num supermercado?",
+            "Quem tem mais probabilidade de ficar careca ou com cabelos brancos primeiro por stress?",
+            "Quem é o mais provável de ir parar às urgências por tentar abrir algo com uma faca?",
+            "Quem merece genuinamente o título de 'Maior Amigo de Bosta' desta mesa?"
+        ];
+
+        // =========================================================================
+        // 2. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API - ZERO URLs EXTERNOS)
+        // =========================================================================
+        class SoundFX {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type, duration, vol = 0.15, delay = 0) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(this.ctx.currentTime + delay);
+                    osc.stop(this.ctx.currentTime + delay + duration);
+                } catch (e) { /* Ignora erros de autoplay */ }
+            }
+
+            click() { this.playTone(520, 'sine', 0.08, 0.12); }
+            pop() { this.playTone(680, 'triangle', 0.12, 0.15); }
+            vote() {
+                this.playTone(440, 'sine', 0.1, 0.14, 0);
+                this.playTone(660, 'sine', 0.15, 0.14, 0.07);
+            }
+            cardFlip() {
+                this.playTone(300, 'triangle', 0.12, 0.12, 0);
+                this.playTone(480, 'triangle', 0.14, 0.12, 0.05);
+            }
+            reveal() {
+                const notes = [392.00, 493.88, 587.33, 783.99]; // G4, B4, D5, G5
+                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.25, 0.16, i * 0.09));
+            }
+            victory() {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                notes.forEach((n, i) => this.playTone(n, 'sawtooth', 0.22, 0.12, i * 0.11));
+            }
+        }
+
+        const sfx = new SoundFX();
+
+        // =========================================================================
+        // 3. ESTADO GLOBAL DO JOGO & FIREBASE
+        // =========================================================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = 'amigos-de-bosta-pt';
+        let firebaseReady = false;
+        let roomUnsubscribe = null;
+
+        const state = {
+            mode: null, // 'local' | 'online'
+            customCards: [],
+            deck: [],
+            usedCardIndices: [],
+            currentCardText: '',
+            roundNumber: 1,
+            targetScore: 5,
+            // Estado Local
+            localPlayers: [], // { id, name, score }
+            localVoteMode: 'secret', // 'secret' | 'group'
+            currentVoterIndex: 0,
+            roundVotes: {}, // { voterId: targetId }
+            // Estado Online
+            roomCode: null,
+            isHost: false,
+            myPlayerId: null,
+            onlineRoomData: null
+        };
+
+        // Inicializar Firebase se disponível no ambiente
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    if (typeof __app_id !== 'undefined' && __app_id) {
+                        appId = __app_id;
+                    }
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                    state.myPlayerId = currentUser.uid;
+                    firebaseReady = true;
+                }
+            } catch (err) {
+                console.warn("Firebase indisponível, modo local ativo:", err);
+                firebaseReady = false;
+            }
+        }
+
+        // =========================================================================
+        // 4. UTILITÁRIOS DE UI & NAVEGAÇÃO
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-zinc-900 border-cyan-400 text-white',
+                error: 'bg-red-950/95 border-red-500 text-red-100',
+                success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100'
+            };
+            toast.className = `pointer-events-auto border-l-4 ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center justify-between animate-pop-in`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function showScreen(screenId) {
+            const screens = [
+                'screen-home', 'screen-local-setup', 'screen-online-lobby',
+                'screen-online-waiting', 'screen-pass-phone', 'screen-round',
+                'screen-reveal', 'screen-gameover'
+            ];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.remove('animate-pop-in');
+                void target.offsetWidth; // trigger reflow
+                target.classList.add('animate-pop-in');
+            }
+
+            // Controlar visibilidade dos botões do cabeçalho
+            const isHome = screenId === 'screen-home';
+            const isGameActive = ['screen-pass-phone', 'screen-round', 'screen-reveal', 'screen-gameover'].includes(screenId);
+            document.getElementById('btn-home').classList.toggle('hidden', isHome);
+            document.getElementById('btn-scoreboard-toggle').classList.toggle('hidden', !isGameActive);
+            document.getElementById('header-room-badge').classList.toggle('hidden', !(state.mode === 'online' && state.roomCode && !isHome));
+        }
+
+        window.toggleSound = function() {
+            sfx.enabled = !sfx.enabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = sfx.enabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-zinc-500';
+            if (sfx.enabled) sfx.click();
+        };
+
+        window.confirmQuitGame = function() {
+            sfx.click();
+            if (['screen-local-setup', 'screen-online-lobby'].includes(getCurrentVisibleScreen())) {
+                returnToMainMenu();
+                return;
+            }
+            document.getElementById('modal-confirm-quit').classList.remove('hidden');
+        };
+
+        window.closeQuitModal = function() {
+            sfx.click();
+            document.getElementById('modal-confirm-quit').classList.add('hidden');
+        };
+
+        window.executeQuitGame = function() {
+            sfx.click();
+            document.getElementById('modal-confirm-quit').classList.add('hidden');
+            returnToMainMenu();
+        };
+
+        window.returnToMainMenu = function() {
+            if (roomUnsubscribe) {
+                roomUnsubscribe();
+                roomUnsubscribe = null;
+            }
+            state.mode = null;
+            state.roomCode = null;
+            state.onlineRoomData = null;
+            showScreen('screen-home');
+        };
+
+        function getCurrentVisibleScreen() {
+            const ids = ['screen-home', 'screen-local-setup', 'screen-online-lobby', 'screen-online-waiting', 'screen-pass-phone', 'screen-round', 'screen-reveal', 'screen-gameover'];
+            return ids.find(id => !document.getElementById(id).classList.contains('hidden')) || 'screen-home';
+        }
+
+        // =========================================================================
+        // 5. GESTÃO DE BARALHO E CARTAS PERSONALIZADAS
+        // =========================================================================
+        function buildFullDeck() {
+            const combined = [...DEFAULT_CARDS, ...state.customCards];
+            // Baralhar (Fisher-Yates)
+            for (let i = combined.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [combined[i], combined[j]] = [combined[j], combined[i]];
+            }
+            return combined;
+        }
+
+        function updateDeckCountUI() {
+            const total = DEFAULT_CARDS.length + state.customCards.length;
+            document.getElementById('deck-count-badge').textContent = total;
+            document.getElementById('default-cards-count').textContent = DEFAULT_CARDS.length;
+            document.getElementById('custom-cards-counter').textContent = state.customCards.length;
+        }
+
+        window.openCustomCardsModal = function() {
+            sfx.click();
+            renderCustomCardsList();
+            document.getElementById('modal-custom-cards').classList.remove('hidden');
+        };
+
+        window.closeCustomCardsModal = function() {
+            sfx.click();
+            document.getElementById('modal-custom-cards').classList.add('hidden');
+        };
+
+        window.addCustomCard = function(e) {
+            e.preventDefault();
+            const input = document.getElementById('custom-card-input');
+            const text = input.value.trim();
+            if (!text) return;
+            state.customCards.unshift(text);
+            input.value = '';
+            sfx.pop();
+            updateDeckCountUI();
+            renderCustomCardsList();
+            showToast("Carta adicionada ao baralho!", "success");
+        };
+
+        window.removeCustomCard = function(idx) {
+            sfx.click();
+            state.customCards.splice(idx, 1);
+            updateDeckCountUI();
+            renderCustomCardsList();
+        };
+
+        function renderCustomCardsList() {
+            const list = document.getElementById('custom-cards-list');
+            if (state.customCards.length === 0) {
+                list.innerHTML = `<div class="text-center text-xs text-zinc-500 py-6">Ainda não criaste cartas personalizadas.</div>`;
+                return;
+            }
+            list.innerHTML = state.customCards.map((card, idx) => `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-zinc-200">${escapeHTML(card)}</span>
+                    <button onclick="removeCustomCard(${idx})" class="text-zinc-500 hover:text-red-400 p-1">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+
+        // =========================================================================
+        // 6. MODO LOCAL (PASSA E JOGA)
+        // =========================================================================
+        window.openLocalSetup = function() {
+            sfx.click();
+            state.mode = 'local';
+            renderLocalPlayersList();
+            showScreen('screen-local-setup');
+        };
+
+        window.addLocalPlayer = function(e) {
+            e.preventDefault();
+            const input = document.getElementById('local-player-input');
+            const name = input.value.trim();
+            if (!name) return;
+
+            if (state.localPlayers.length >= 12) {
+                showToast("Máximo de 12 jogadores atingido!", "error");
+                return;
+            }
+            if (state.localPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                showToast("Já existe um amigo com esse nome!", "error");
+                return;
+            }
+
+            state.localPlayers.push({
+                id: 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                name: name,
+                score: 0
+            });
+            input.value = '';
+            sfx.pop();
+            renderLocalPlayersList();
+        };
+
+        window.removeLocalPlayer = function(id) {
+            sfx.click();
+            state.localPlayers = state.localPlayers.filter(p => p.id !== id);
+            renderLocalPlayersList();
+        };
+
+        function renderLocalPlayersList() {
+            const container = document.getElementById('local-players-list');
+            const countBadge = document.getElementById('local-player-count');
+            const startBtn = document.getElementById('btn-start-local');
+            const warning = document.getElementById('local-min-warning');
+
+            countBadge.textContent = `${state.localPlayers.length} / 12`;
+            startBtn.disabled = state.localPlayers.length < 3;
+            warning.classList.toggle('hidden', state.localPlayers.length >= 3);
+
+            if (state.localPlayers.length === 0) {
+                container.innerHTML = `<div class="w-full text-center text-xs text-zinc-600 py-4">Nenhum amigo adicionado ainda...</div>`;
+                return;
+            }
+
+            container.innerHTML = state.localPlayers.map(p => `
+                <div class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 rounded-xl flex items-center gap-2 text-sm font-semibold animate-pop-in">
+                    <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                    <span>${escapeHTML(p.name)}</span>
+                    <button type="button" onclick="removeLocalPlayer('${p.id}')" class="text-zinc-500 hover:text-red-400 ml-1">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.setTargetScore = function(score) {
+            sfx.click();
+            state.targetScore = score;
+            document.querySelectorAll('.target-btn').forEach(btn => {
+                const s = parseInt(btn.dataset.score);
+                if (s === score) {
+                    btn.className = 'target-btn py-2.5 rounded-xl font-bold border-2 border-pink-500 bg-pink-500/20 text-white';
+                } else {
+                    btn.className = 'target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300';
+                }
+            });
+        };
+
+        window.setLocalVoteMode = function(mode) {
+            sfx.click();
+            state.localVoteMode = mode;
+            const secretBtn = document.getElementById('mode-secret-btn');
+            const groupBtn = document.getElementById('mode-group-btn');
+            if (mode === 'secret') {
+                secretBtn.className = 'p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 text-left transition';
+                secretBtn.querySelector('div').className = 'font-bold text-sm text-cyan-300';
+                groupBtn.className = 'p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition';
+                groupBtn.querySelector('div').className = 'font-bold text-sm text-zinc-300';
+            } else {
+                groupBtn.className = 'p-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 text-left transition';
+                groupBtn.querySelector('div').className = 'font-bold text-sm text-cyan-300';
+                secretBtn.className = 'p-3 rounded-xl border border-zinc-700 bg-zinc-950 text-left transition';
+                secretBtn.querySelector('div').className = 'font-bold text-sm text-zinc-300';
+            }
+        };
+
+        window.startLocalGame = function() {
+            if (state.localPlayers.length < 3) return;
+            sfx.cardFlip();
+            state.localPlayers.forEach(p => p.score = 0);
+            state.deck = buildFullDeck();
+            state.roundNumber = 1;
+            prepareLocalRound();
+        };
+
+        function prepareLocalRound() {
+            if (state.deck.length === 0) {
+                state.deck = buildFullDeck();
+            }
+            state.currentCardText = state.deck.pop();
+            state.currentVoterIndex = 0;
+            state.roundVotes = {};
+
+            document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
+
+            if (state.localVoteMode === 'secret') {
+                showPassPhoneScreen();
+            } else {
+                // Modo rápido: todos apontam na mesa e clicam no vencedor da ronda
+                renderLocalVotingUI(null);
+            }
+        }
+
+        function showPassPhoneScreen() {
+            const voter = state.localPlayers[state.currentVoterIndex];
+            document.getElementById('pass-player-name').textContent = voter.name;
+            showScreen('screen-pass-phone');
+        }
+
+        window.revealVotingScreenForCurrentPlayer = function() {
+            sfx.cardFlip();
+            const voter = state.localPlayers[state.currentVoterIndex];
+            renderLocalVotingUI(voter);
+        };
+
+        function renderLocalVotingUI(voter) {
+            document.getElementById('card-number').textContent = state.roundNumber;
+            document.getElementById('question-text').textContent = state.currentCardText;
+            document.getElementById('online-voted-wait').classList.add('hidden');
+            document.getElementById('voting-area').classList.remove('hidden');
+
+            if (voter) {
+                document.getElementById('voter-indicator').textContent = `Voto de: ${voter.name}`;
+                document.getElementById('voting-instruction').innerHTML = `
+                    <i class="fa-solid fa-user-secret text-pink-500"></i>
+                    <span><strong>${escapeHTML(voter.name)}</strong>, em quem votas?</span>
+                `;
+            } else {
+                document.getElementById('voter-indicator').textContent = `Votação em Grupo`;
+                document.getElementById('voting-instruction').innerHTML = `
+                    <i class="fa-solid fa-bullhorn text-yellow-400"></i>
+                    <span>À contagem de 3, apontem! Quem foi o mais apontado?</span>
+                `;
+            }
+
+            const grid = document.getElementById('vote-candidates-grid');
+            grid.innerHTML = state.localPlayers.map(candidate => `
+                <button onclick="castLocalVote('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border-2 border-zinc-800 hover:border-pink-500 rounded-2xl p-4 text-left flex items-center justify-between transition group">
+                    <span class="font-bold text-base text-white truncate pr-2">${escapeHTML(candidate.name)}</span>
+                    <span class="w-7 h-7 rounded-full bg-zinc-900 group-hover:bg-pink-500 flex items-center justify-center text-xs transition">
+                        👉
+                    </span>
+                </button>
+            `).join('');
+
+            showScreen('screen-round');
+        }
+
+        window.castLocalVote = function(targetId) {
+            sfx.vote();
+            if (state.localVoteMode === 'group') {
+                // Atribui diretamente 1 voto ao escolhido pelo grupo
+                state.roundVotes['group'] = targetId;
+                finalizeRoundResults(state.localPlayers, state.roundVotes);
+                return;
+            }
+
+            const currentVoter = state.localPlayers[state.currentVoterIndex];
+            state.roundVotes[currentVoter.id] = targetId;
+            state.currentVoterIndex++;
+
+            if (state.currentVoterIndex < state.localPlayers.length) {
+                showPassPhoneScreen();
+            } else {
+                finalizeRoundResults(state.localPlayers, state.roundVotes);
+            }
+        };
+
+        // =========================================================================
+        // 7. MODO ONLINE (TEMPO REAL COM FIRESTORE)
+        // =========================================================================
+        window.openOnlineLobby = async function() {
+            sfx.click();
+            if (!firebaseReady) {
+                await initFirebase();
+            }
+            if (!firebaseReady) {
+                showToast("Modo Online indisponível de momento. Usa o modo Local!", "error");
+                return;
+            }
+            showScreen('screen-online-lobby');
+        };
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        window.createOnlineRoom = async function() {
+            const nameInput = document.getElementById('online-player-name');
+            const playerName = nameInput.value.trim();
+            if (!playerName) {
+                showToast("Escreve o teu nome primeiro!", "error");
+                nameInput.focus();
+                return;
+            }
+            if (!firebaseReady || !currentUser) {
+                showToast("A ligar ao servidor... Tenta novamente.", "error");
+                return;
+            }
+
+            sfx.click();
+            const btn = document.getElementById('btn-create-room');
+            btn.disabled = true;
+
+            try {
+                const roomCode = generateRoomCode();
+                const targetScore = parseInt(document.getElementById('online-target-score').value) || 5;
+                const deck = buildFullDeck();
+
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', roomCode);
+                const initialData = {
+                    roomCode: roomCode,
+                    hostId: state.myPlayerId,
+                    status: 'waiting', // 'waiting' | 'voting' | 'reveal' | 'gameover'
+                    targetScore: targetScore,
+                    roundNumber: 1,
+                    currentCard: '',
+                    deck: deck,
+                    players: {
+                        [state.myPlayerId]: {
+                            id: state.myPlayerId,
+                            name: playerName,
+                            score: 0,
+                            joinedAt: Date.now()
+                        }
+                    },
+                    votes: {},
+                    updatedAt: Date.now()
+                };
+
+                await setDoc(roomRef, initialData);
+                state.mode = 'online';
+                state.roomCode = roomCode;
+                state.isHost = true;
+                subscribeToOnlineRoom(roomCode);
+                sfx.pop();
+            } catch (err) {
+                console.error(err);
+                showToast("Erro ao criar sala. Tenta novamente.", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.joinOnlineRoom = async function() {
+            const nameInput = document.getElementById('online-player-name');
+            const codeInput = document.getElementById('online-room-code-input');
+            const playerName = nameInput.value.trim();
+            const roomCode = codeInput.value.trim().toUpperCase();
+
+            if (!playerName) {
+                showToast("Escreve o teu nome primeiro!", "error");
+                nameInput.focus();
+                return;
+            }
+            if (roomCode.length < 4) {
+                showToast("Insere um código de sala válido!", "error");
+                codeInput.focus();
+                return;
+            }
+            if (!firebaseReady || !currentUser) {
+                showToast("A ligar ao servidor... Tenta novamente.", "error");
+                return;
+            }
+
+            sfx.click();
+            const btn = document.getElementById('btn-join-room');
+            btn.disabled = true;
+
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', roomCode);
+                const snap = await getDoc(roomRef);
+
+                if (!snap.exists()) {
+                    showToast("Sala não encontrada! Verifica o código.", "error");
+                    btn.disabled = false;
+                    return;
+                }
+
+                const data = snap.data();
+                const playersObj = data.players || {};
+
+                if (data.status !== 'waiting' && !playersObj[state.myPlayerId]) {
+                    showToast("Esta partida já começou!", "error");
+                    btn.disabled = false;
+                    return;
+                }
+
+                if (Object.keys(playersObj).length >= 12 && !playersObj[state.myPlayerId]) {
+                    showToast("A sala está cheia (máx. 12 jogadores).", "error");
+                    btn.disabled = false;
+                    return;
+                }
+
+                // Adiciona ou atualiza o jogador na sala
+                await updateDoc(roomRef, {
+                    [`players.${state.myPlayerId}`]: {
+                        id: state.myPlayerId,
+                        name: playerName,
+                        score: playersObj[state.myPlayerId]?.score || 0,
+                        joinedAt: Date.now()
+                    },
+                    updatedAt: Date.now()
+                });
+
+                state.mode = 'online';
+                state.roomCode = roomCode;
+                state.isHost = (data.hostId === state.myPlayerId);
+                subscribeToOnlineRoom(roomCode);
+                sfx.pop();
+            } catch (err) {
+                console.error(err);
+                showToast("Erro ao entrar na sala.", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        function subscribeToOnlineRoom(roomCode) {
+            if (roomUnsubscribe) roomUnsubscribe();
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', roomCode);
+
+            roomUnsubscribe = onSnapshot(roomRef, (docSnap) => {
+                if (!docSnap.exists()) {
+                    showToast("A sala foi encerrada.", "error");
+                    returnToMainMenu();
+                    return;
+                }
+
+                const data = docSnap.data();
+                const prevStatus = state.onlineRoomData?.status;
+                state.onlineRoomData = data;
+                state.isHost = (data.hostId === state.myPlayerId);
+                state.targetScore = data.targetScore || 5;
+                state.roundNumber = data.roundNumber || 1;
+
+                document.getElementById('header-room-code').textContent = roomCode;
+                document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
+
+                syncOnlineUI(data, prevStatus);
+            }, (error) => {
+                console.error("Erro na sincronização:", error);
+                showToast("Erro de ligação à sala.", "error");
+            });
+        }
+
+        function syncOnlineUI(data, prevStatus) {
+            const playersList = Object.values(data.players || {}).sort((a, b) => a.joinedAt - b.joinedAt);
+
+            if (data.status === 'waiting') {
+                document.getElementById('waiting-room-code').textContent = data.roomCode;
+                document.getElementById('waiting-player-count').textContent = `${playersList.length} ${playersList.length === 1 ? 'jogador' : 'jogadores'}`;
+
+                document.getElementById('waiting-players-list').innerHTML = playersList.map(p => `
+                    <div class="bg-zinc-950 border border-zinc-800 px-4 py-3 rounded-2xl flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-lg">${p.id === data.hostId ? '👑' : '😎'}</span>
+                            <span class="font-bold text-sm text-white">${escapeHTML(p.name)}</span>
+                        </div>
+                        ${p.id === state.myPlayerId ? '<span class="text-[10px] font-black uppercase bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full">Tu</span>' : ''}
+                    </div>
+                `).join('');
+
+                const hostControls = document.getElementById('waiting-host-controls');
+                const guestMsg = document.getElementById('waiting-guest-msg');
+                const startBtn = document.getElementById('btn-start-online');
+
+                if (state.isHost) {
+                    hostControls.classList.remove('hidden');
+                    guestMsg.classList.add('hidden');
+                    startBtn.disabled = playersList.length < 3;
+                    startBtn.textContent = playersList.length < 3
+                        ? `Faltam ${3 - playersList.length} amigos para começar`
+                        : `Iniciar Jogo (${playersList.length} Jogadores) 🚀`;
+                } else {
+                    hostControls.classList.add('hidden');
+                    guestMsg.classList.remove('hidden');
+                }
+
+                showScreen('screen-online-waiting');
+            }
+            else if (data.status === 'voting') {
+                if (prevStatus !== 'voting') sfx.cardFlip();
+
+                document.getElementById('card-number').textContent = data.roundNumber;
+                document.getElementById('question-text').textContent = data.currentCard;
+                document.getElementById('voter-indicator').textContent = `Sala ${data.roomCode}`;
+
+                const votes = data.votes || {};
+                const hasVoted = Boolean(votes[state.myPlayerId]);
+
+                if (!hasVoted) {
+                    document.getElementById('voting-area').classList.remove('hidden');
+                    document.getElementById('online-voted-wait').classList.add('hidden');
+                    document.getElementById('voting-instruction').innerHTML = `
+                        <i class="fa-solid fa-hand-pointer text-pink-500"></i>
+                        <span>Vota secretamente em quem encaixa melhor:</span>
+                    `;
+
+                    const grid = document.getElementById('vote-candidates-grid');
+                    grid.innerHTML = playersList.map(candidate => `
+                        <button onclick="castOnlineVote('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border-2 border-zinc-800 hover:border-pink-500 rounded-2xl p-4 text-left flex items-center justify-between transition group">
+                            <span class="font-bold text-base text-white truncate pr-2">${escapeHTML(candidate.name)}</span>
+                            <span class="w-7 h-7 rounded-full bg-zinc-900 group-hover:bg-pink-500 flex items-center justify-center text-xs transition">
+                                👉
+                            </span>
+                        </button>
+                    `).join('');
+                } else {
+                    document.getElementById('voting-area').classList.add('hidden');
+                    document.getElementById('online-voted-wait').classList.remove('hidden');
+
+                    const votedCount = Object.keys(votes).length;
+                    document.getElementById('online-vote-progress').textContent = `${votedCount} de ${playersList.length} amigos já votaram...`;
+
+                    document.getElementById('online-voters-status').innerHTML = playersList.map(p => {
+                        const done = Boolean(votes[p.id]);
+                        return `
+                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${done ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
+                                ${done ? '✅' : '⏳'} ${escapeHTML(p.name)}
+                            </span>
+                        `;
+                    }).join('');
+
+                    // Se todos votaram e sou o anfitrião, calcula e avança para revelação
+                    if (state.isHost && votedCount >= playersList.length) {
+                        processOnlineRoundReveal(data, playersList);
+                    }
+                }
+
+                showScreen('screen-round');
+            }
+            else if (data.status === 'reveal') {
+                if (prevStatus !== 'reveal') sfx.reveal();
+                renderRevealScreen(playersList, data.votes || {}, data.currentCard, state.isHost);
+            }
+            else if (data.status === 'gameover') {
+                if (prevStatus !== 'gameover') {
+                    sfx.victory();
+                    launchConfetti();
+                }
+                renderGameOverScreen(playersList, data.targetScore, state.isHost);
+            }
+        }
+
+        window.startOnlineGame = async function() {
+            if (!state.isHost || !state.onlineRoomData) return;
+            const players = Object.values(state.onlineRoomData.players || {});
+            if (players.length < 3) return;
+
+            sfx.click();
+            let deck = [...(state.onlineRoomData.deck || [])];
+            if (deck.length === 0) deck = buildFullDeck();
+            const nextCard = deck.pop();
+
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
+            await updateDoc(roomRef, {
+                status: 'voting',
+                roundNumber: 1,
+                currentCard: nextCard,
+                deck: deck,
+                votes: {},
+                updatedAt: Date.now()
+            });
+        };
+
+        window.castOnlineVote = async function(targetId) {
+            if (!state.roomCode || !state.myPlayerId) return;
+            sfx.vote();
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
+            await updateDoc(roomRef, {
+                [`votes.${state.myPlayerId}`]: targetId,
+                updatedAt: Date.now()
+            });
+        };
+
+        async function processOnlineRoundReveal(data, playersList) {
+            const votes = data.votes || {};
+            const counts = {};
+            playersList.forEach(p => counts[p.id] = 0);
+            Object.values(votes).forEach(targetId => {
+                if (counts[targetId] !== undefined) counts[targetId]++;
+            });
+
+            const maxVotes = Math.max(...Object.values(counts));
+            const winners = playersList.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+
+            const updatedPlayers = { ...data.players };
+            winners.forEach(w => {
+                updatedPlayers[w.id].score = (updatedPlayers[w.id].score || 0) + 1;
+            });
+
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
+            await updateDoc(roomRef, {
+                status: 'reveal',
+                players: updatedPlayers,
+                updatedAt: Date.now()
+            });
+        }
+
+        window.copyRoomCode = function() {
+            if (!state.roomCode) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = state.roomCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            sfx.pop();
+            showToast(`Código ${state.roomCode} copiado!`, "success");
+        };
+
+        // =========================================================================
+        // 8. REVELAÇÃO DE RESULTADOS, PLACAR & FIM DE JOGO (COMUM)
+        // =========================================================================
+        function finalizeRoundResults(players, votes) {
+            sfx.reveal();
+            const counts = {};
+            players.forEach(p => counts[p.id] = 0);
+            Object.values(votes).forEach(targetId => {
+                if (counts[targetId] !== undefined) counts[targetId]++;
+            });
+
+            const maxVotes = Math.max(...Object.values(counts));
+            const winners = players.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+            winners.forEach(w => w.score += 1);
+
+            renderRevealScreen(players, votes, state.currentCardText, true);
+        }
+
+        function renderRevealScreen(players, votes, questionText, canAdvance) {
+            document.getElementById('reveal-question-recap').textContent = `"${questionText}"`;
+
+            const counts = {};
+            players.forEach(p => counts[p.id] = 0);
+            Object.values(votes).forEach(targetId => {
+                if (counts[targetId] !== undefined) counts[targetId]++;
+            });
+
+            const totalVotes = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+            const maxVotes = Math.max(...Object.values(counts));
+            const winners = players.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+
+            document.getElementById('round-winner-names').textContent =
+                winners.length > 0 ? winners.map(w => w.name).join(' & ') : 'Empate Geral';
+
+            // Ordenar jogadores por votos nesta ronda
+            const sortedByVotes = [...players].sort((a, b) => counts[b.id] - counts[a.id]);
+
+            document.getElementById('vote-results-bars').innerHTML = sortedByVotes.map(p => {
+                const v = counts[p.id];
+                const pct = Math.round((v / totalVotes) * 100);
+                const isWinner = v === maxVotes && maxVotes > 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="${isWinner ? 'text-yellow-400' : 'text-zinc-300'}">
+                                ${isWinner ? '💩 ' : ''}${escapeHTML(p.name)}
+                            </span>
+                            <span class="text-zinc-400">${v} ${v === 1 ? 'voto' : 'votos'} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                            <div class="h-full rounded-full transition-all duration-700 ${isWinner ? 'bg-gradient-to-r from-pink-500 to-yellow-400' : 'bg-zinc-700'}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const nextBtn = document.getElementById('btn-next-round');
+            const waitText = document.getElementById('reveal-wait-host');
+
+            if (canAdvance) {
+                nextBtn.classList.remove('hidden');
+                waitText.classList.add('hidden');
+                const someoneWonGame = players.some(p => p.score >= state.targetScore);
+                nextBtn.textContent = someoneWonGame ? 'Ver Campeão Final 🏆' : 'Próxima Carta ➡️';
+            } else {
+                nextBtn.classList.add('hidden');
+                waitText.classList.remove('hidden');
+            }
+
+            showScreen('screen-reveal');
+        }
+
+        window.handleNextRound = async function() {
+            sfx.click();
+            if (state.mode === 'local') {
+                const hasChampion = state.localPlayers.some(p => p.score >= state.targetScore);
+                if (hasChampion) {
+                    sfx.victory();
+                    launchConfetti();
+                    renderGameOverScreen(state.localPlayers, state.targetScore, true);
+                } else {
+                    state.roundNumber++;
+                    prepareLocalRound();
+                }
+            } else if (state.mode === 'online' && state.isHost && state.onlineRoomData) {
+                const players = Object.values(state.onlineRoomData.players || {});
+                const hasChampion = players.some(p => p.score >= state.targetScore);
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
+
+                if (hasChampion) {
+                    await updateDoc(roomRef, {
+                        status: 'gameover',
+                        updatedAt: Date.now()
+                    });
+                } else {
+                    let deck = [...(state.onlineRoomData.deck || [])];
+                    if (deck.length === 0) deck = buildFullDeck();
+                    const nextCard = deck.pop();
+
+                    await updateDoc(roomRef, {
+                        status: 'voting',
+                        roundNumber: (state.onlineRoomData.roundNumber || 1) + 1,
+                        currentCard: nextCard,
+                        deck: deck,
+                        votes: {},
+                        updatedAt: Date.now()
+                    });
+                }
+            }
+        };
+
+        function renderGameOverScreen(players, targetScore, canRestart) {
+            const sorted = [...players].sort((a, b) => b.score - a.score);
+            const topScore = sorted[0]?.score || 0;
+            const champions = sorted.filter(p => p.score === topScore);
+
+            document.getElementById('champion-name').textContent = champions.map(c => c.name).join(' & ');
+            document.getElementById('champion-score').textContent = topScore;
+
+            document.getElementById('final-leaderboard').innerHTML = sorted.map((p, idx) => `
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl ${idx === 0 ? 'bg-yellow-400/15 border border-yellow-400/40' : 'bg-zinc-900/60'}">
+                    <div class="flex items-center gap-2.5">
+                        <span class="font-display font-black text-sm ${idx === 0 ? 'text-yellow-400' : 'text-zinc-500'}">#${idx + 1}</span>
+                        <span class="font-bold text-sm text-white">${escapeHTML(p.name)}</span>
+                    </div>
+                    <span class="font-black text-sm text-pink-400">${p.score} 💩</span>
+                </div>
+            `).join('');
+
+            const restartBtn = document.getElementById('btn-play-again');
+            restartBtn.classList.toggle('hidden', !canRestart);
+
+            showScreen('screen-gameover');
+        }
+
+        window.restartGame = async function() {
+            sfx.click();
+            if (state.mode === 'local') {
+                startLocalGame();
+            } else if (state.mode === 'online' && state.isHost && state.onlineRoomData) {
+                const resetPlayers = {};
+                Object.values(state.onlineRoomData.players || {}).forEach(p => {
+                    resetPlayers[p.id] = { ...p, score: 0 };
+                });
+                const deck = buildFullDeck();
+                const firstCard = deck.pop();
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
+                await updateDoc(roomRef, {
+                    status: 'voting',
+                    roundNumber: 1,
+                    players: resetPlayers,
+                    deck: deck,
+                    currentCard: firstCard,
+                    votes: {},
+                    updatedAt: Date.now()
+                });
+            }
+        };
+
+        window.toggleScoreboardModal = function() {
+            sfx.click();
+            const modal = document.getElementById('modal-scoreboard');
+            if (!modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+                return;
+            }
+
+            const players = state.mode === 'online'
+                ? Object.values(state.onlineRoomData?.players || {})
+                : state.localPlayers;
+
+            const sorted = [...players].sort((a, b) => b.score - a.score);
+            document.getElementById('modal-target-score').textContent = `${state.targetScore} 💩`;
+
+            document.getElementById('modal-scoreboard-list').innerHTML = sorted.map((p, idx) => `
+                <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-2xl flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-black text-zinc-500 w-5">#${idx + 1}</span>
+                        <span class="font-bold text-sm text-white">${escapeHTML(p.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 font-black text-yellow-400">
+                        <span>${p.score}</span>
+                        <span>💩</span>
+                    </div>
+                </div>
+            `).join('');
+
+            modal.classList.remove('hidden');
+        };
+
+        function launchConfetti() {
+            if (typeof confetti !== 'function') return;
+            confetti({
+                particleCount: 90,
+                spread: 75,
+                origin: { y: 0.6 },
+                colors: ['#ff007f', '#ffe600', '#00f3ff', '#8a2be2']
+            });
+        }
+
+        // Inicialização ao carregar a página
+        window.addEventListener('DOMContentLoaded', () => {
+            updateDeckCountUI();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
