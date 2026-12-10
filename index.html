@@ -627,145 +627,160 @@
     <!-- =========================================================
          SCRIPT PRINCIPAL (LÓGICA DO JOGO + FIREBASE + ÁUDIO)
     ========================================================= -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        // =========================================================================
+        // 0. CONFIGURAÇÃO DO FIREBASE REALTIME DATABASE (MODO ONLINE)
+        // =========================================================================
+        const FIREBASE_DB_URL = "https://amigos-de-bosta-default-rtdb.europe-west1.firebasedatabase.app/";
+        const CLEAN_DB_URL = FIREBASE_DB_URL.replace(/\/+$/, "");
 
         // =========================================================================
         // 1. BARALHO EXTENSO EM PORTUGUÊS DE PORTUGAL (60 CARTAS HILARIANTES)
         // =========================================================================
         const DEFAULT_CARDS = [
-            "Quem é o mais provável de ser preso por uma estupidez completa?",
+            "Quem é o mais provável de ser preso por uma estupidez?",
+            "Quem é o mais provável de esquecer o aniversário do próprio parceiro(a)?",
             "Quem seria o primeiro a morrer num filme de terror?",
-            "Quem sobreviveria menos tempo numa ilha deserta?",
-            "Quem mandaria mensagem ao ex às 3 da manhã depois de dois copos?",
-            "Quem é o mais provável de se apaixonar por um(a) stripper ou barman?",
-            "Quem fingiria estar doente para escapar a um jantar combinado há semanas?",
-            "Quem tem mais probabilidade de gastar o ordenado todo em coisas inúteis no dia 1?",
-            "Quem seria expulso de um casamento por fazer uma figura triste?",
-            "Quem é o maior caloteiro do grupo na hora de dividir a conta?",
-            "Quem entraria facilmente num culto ou esquema em pirâmide?",
-            "Quem tem o histórico de pesquisas do Google mais perturbador?",
-            "Quem choraria para tentar safar-se de uma multa de trânsito?",
-            "Quem acabaria a noite a dormir na casa de banho de uma discoteca?",
-            "Quem é o mais provável de ficar famoso por um vídeo embaraçoso no TikTok?",
-            "Quem trairia o grupo primeiro num apocalipse zombie por uma lata de salsichas?",
-            "Quem leva mais tempo a arranjar-se e chega sempre atrasado a tudo?",
-            "Quem tem mais probabilidade de casar com alguém que conheceu há duas semanas em Las Vegas?",
-            "Quem é o pior condutor deste grupo (mesmo que ache que é o Ayrton Senna)?",
-            "Quem mandaria um áudio de 7 minutos só para dizer 'sim' ou 'não'?",
-            "Quem é o mais provável de ser banido de um restaurante 'all-you-can-eat'?",
-            "Quem guardaria um segredo durante exatamente 4 minutos antes de contar a toda a gente?",
-            "Quem seria capaz de vender um amigo por um bilhete VIP para um festival?",
-            "Quem tem mais probabilidade de adotar 15 gatos ou cães e cortar relações com humanos?",
-            "Quem discutiria com um funcionário de atendimento ao cliente por causa de 50 cêntimos?",
-            "Quem faria uma tatuagem horrível num impulso e arrepender-se-ia no dia seguinte?",
-            "Quem é o mais provável de enviar um print da conversa para a própria pessoa de quem estava a falar mal?",
-            "Quem adormece no sofá antes da meia-noite na Passagem de Ano?",
-            "Quem seria apanhado a roubar um copo ou cinzeiro de um bar?",
-            "Quem tem mais cara de quem já foi bloqueado por uma celebridade?",
-            "Quem sobreviveria melhor na prisão por fazer amizade com os guardas?",
+            "Quem é o mais provável de gastar o ordenado todo numa noite de copos?",
+            "Quem é o mais provável de mandar mensagem ao ex às 3 da manhã?",
+            "Quem é o mais provável de fingir que está doente para não ir trabalhar?",
+            "Quem é o mais provável de ser expulso de uma discoteca?",
+            "Quem é o mais provável de casar por dinheiro?",
+            "Quem é o pior condutor deste grupo?",
+            "Quem é o mais provável de cair num esquema de pirâmide ou criptomoedas?",
+            "Quem é o mais provável de desaparecer numa saída à noite sem avisar ninguém?",
+            "Quem é o mais provável de chorar a ver um anúncio de televisão?",
+            "Quem é o mais forreta quando chega a hora de dividir a conta?",
+            "Quem é o mais provável de ir parar às urgências por algo ridículo?",
+            "Quem é o mais provável de trair o grupo por uma cara bonita?",
+            "Quem é o mais provável de se apaixonar no primeiro encontro?",
+            "Quem é o mais provável de mentir no currículo e conseguir o emprego?",
+            "Quem é o mais provável de ficar rico sem fazer nenhum?",
+            "Quem é o mais provável de ser cancelado nas redes sociais?",
+            "Quem é o mais provável de adormecer a meio de uma festa?",
             "Quem é o mais dramático quando apanha uma simples constipação?",
-            "Quem tem mais probabilidade de cair num golpe do 'Príncipe da Nigéria' ou MB Way falso?",
-            "Quem iria a um encontro às cegas e fugiria pela janela da casa de banho?",
-            "Quem é o rei/rainha do 'ghosting' sem dar qualquer explicação?",
-            "Quem tem mais probabilidade de aparecer nas notícias da CMTV por um motivo absurdo?",
-            "Quem comeria comida que caiu ao chão há mais de 10 segundos sem pensar duas vezes?",
-            "Quem é o mais provável de esquecer o aniversário da própria mãe ou parceiro(a)?",
-            "Quem tentaria fazer uma manobra radical bêbado e partiria um braço?",
-            "Quem tem mais probabilidade de se tornar um político corrupto?",
-            "Quem levaria uma nega em público e fingiria que estava só a pedir as horas?",
-            "Quem é o maior 'stalker' profissional nas redes sociais?",
-            "Quem seria despedido na primeira semana de trabalho por responder torto ao chefe?",
-            "Quem tem mais probabilidade de perder o telemóvel, a carteira e as chaves na mesma noite?",
-            "Quem faria amizade com um sem-abrigo às 4 da manhã e convidava-o para casa?",
-            "Quem é o mais provável de chorar a ver um anúncio da Vodafone ou do Natal?",
-            "Quem acredita em horóscopos e culpa Mercúrio Retrógrado pelas suas péssimas decisões?",
-            "Quem tem mais probabilidade de ficar preso num elevador e entrar em pânico total em 30 segundos?",
-            "Quem pagaria um jantar caro e depois passaria o mês inteiro a comer atum com massa?",
-            "Quem é o mais provável de ter uma conta falsa no Instagram só para espiar os outros?",
-            "Quem seria o pior médico ou cirurgião possível?",
-            "Quem tem mais probabilidade de ser deportado de um país estrangeiro?",
-            "Quem ri nos momentos mais inapropriados (como num funeral ou reunião séria)?",
-            "Quem é o mais provável de trocar a família por um prémio de 10.000 euros?",
-            "Quem tem a pior pontaria na vida e no amor?",
-            "Quem ficaria sem bateria no telemóvel no momento exato em que precisava do Uber?",
-            "Quem é o mais provável de se inscrever num reality show tipo 'Big Brother' ou 'Casados à Primeira Vista'?",
-            "Quem tentaria negociar o preço numa loja da Zara ou num supermercado?",
-            "Quem tem mais probabilidade de ficar careca ou com cabelos brancos primeiro por stress?",
-            "Quem é o mais provável de ir parar às urgências por tentar abrir algo com uma faca?",
-            "Quem merece genuinamente o título de 'Maior Amigo de Bosta' desta mesa?"
+            "Quem é o mais provável de levar uma tampa em público?",
+            "Quem é o mais provável de partir o telemóvel na primeira semana de compra?",
+            "Quem é o mais provável de fazer uma tatuagem horrível numa viagem?",
+            "Quem é o mais provável de ser apanhado a falar sozinho na rua?",
+            "Quem é o mais provável de chegar 1 hora atrasado a um compromisso importante?",
+            "Quem é o mais provável de sobreviver a um apocalipse zombie?",
+            "Quem é o mais provável de comer comida que caiu ao chão?",
+            "Quem é o mais provável de se meter numa briga sem motivo?",
+            "Quem é o mais provável de virar influencer de sucesso?",
+            "Quem é o mais provável de perder o passaporte no aeroporto?",
+            "Quem é o mais provável de fazer xixi na piscina?",
+            "Quem é o mais provável de ser enganado por um e-mail de spam?",
+            "Quem é o mais provável de ter um filho por acidente?",
+            "Quem é o mais provável de desistir do ginásio na primeira semana?",
+            "Quem é o mais provável de contar um segredo 5 minutos depois de prometer guardar?",
+            "Quem é o mais provável de aparecer nas notícias por algo embaraçoso?",
+            "Quem é o mais provável de se perder com o GPS ligado?",
+            "Quem é o mais provável de recusar pagar uma rodada?",
+            "Quem é o mais provável de criar uma conta falsa para espiar alguém?",
+            "Quem é o mais provável de deixar a loiça por lavar durante uma semana?",
+            "Quem é o mais provável de pedir dinheiro emprestado e nunca devolver?",
+            "Quem é o mais provável de chorar quando leva uma multa de trânsito?",
+            "Quem é o mais provável de ir trabalhar de ressaca brutal?",
+            "Quem é o mais provável de ser expulso de um grupo de WhatsApp?",
+            "Quem é o mais provável de levar marmita para um casamento?",
+            "Quem é o mais provável de adormecer no cinema?",
+            "Quem é o mais provável de se gabar de algo que nunca fez?",
+            "Quem é o mais provável de ficar sem bateria nos momentos mais críticos?",
+            "Quem é o mais provável de mandar um áudio de 5 minutos?",
+            "Quem é o mais provável de se envolver com alguém do trabalho?",
+            "Quem é o mais provável de ter o histórico de pesquisa mais duvidoso?",
+            "Quem é o mais provável de reclamar com o empregado de mesa?",
+            "Quem é o mais provável de entrar num reality show?",
+            "Quem é o mais provável de fugir sem pagar a conta num restaurante?",
+            "Quem é o mais provável de chorar de rir num momento sério?",
+            "Quem é o mais provável de esquecer onde estacionou o carro?",
+            "Quem é o mais provável de viver com os pais até aos 40 anos?",
+            "Quem é o mais provável de dar um conselho péssimo de relação?",
+            "Quem merece mesmo o título de Maior Amigo de Bosta?"
         ];
 
         // =========================================================================
-        // 2. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API - ZERO URLs EXTERNOS)
+        // 2. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
         // =========================================================================
-        class SoundFX {
-            constructor() {
-                this.enabled = true;
-                this.ctx = null;
-            }
+        let soundEnabled = true;
+        let audioCtx = null;
 
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) this.ctx = new AudioContext();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
             }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
 
-            playTone(freq, type, duration, vol = 0.15, delay = 0) {
-                if (!this.enabled) return;
-                try {
-                    this.init();
-                    if (!this.ctx) return;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(this.ctx.currentTime + delay);
-                    osc.stop(this.ctx.currentTime + delay + duration);
-                } catch (e) { /* Ignora erros de autoplay */ }
-            }
-
-            click() { this.playTone(520, 'sine', 0.08, 0.12); }
-            pop() { this.playTone(680, 'triangle', 0.12, 0.15); }
-            vote() {
-                this.playTone(440, 'sine', 0.1, 0.14, 0);
-                this.playTone(660, 'sine', 0.15, 0.14, 0.07);
-            }
-            cardFlip() {
-                this.playTone(300, 'triangle', 0.12, 0.12, 0);
-                this.playTone(480, 'triangle', 0.14, 0.12, 0.05);
-            }
-            reveal() {
-                const notes = [392.00, 493.88, 587.33, 783.99]; // G4, B4, D5, G5
-                notes.forEach((n, i) => this.playTone(n, 'triangle', 0.25, 0.16, i * 0.09));
-            }
-            victory() {
-                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
-                notes.forEach((n, i) => this.playTone(n, 'sawtooth', 0.22, 0.12, i * 0.11));
+        function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {
+                // Ignora bloqueios de áudio antes de interação
             }
         }
 
-        const sfx = new SoundFX();
+        const sfx = {
+            click: () => playTone(520, 'triangle', 0.08, 0.1),
+            pop: () => {
+                playTone(440, 'sine', 0.09, 0.12, 0);
+                playTone(660, 'sine', 0.12, 0.12, 0.06);
+            },
+            vote: () => {
+                playTone(587.33, 'triangle', 0.1, 0.14, 0);
+                playTone(880, 'triangle', 0.16, 0.14, 0.07);
+            },
+            reveal: () => {
+                playTone(330, 'sawtooth', 0.12, 0.1, 0);
+                playTone(440, 'sawtooth', 0.12, 0.1, 0.1);
+                playTone(659.25, 'triangle', 0.3, 0.16, 0.2);
+            },
+            win: () => {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                    playTone(f, 'triangle', 0.25, 0.15, idx * 0.11);
+                });
+            }
+        };
+
+        window.toggleSound = function() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-zinc-500';
+            if (soundEnabled) sfx.click();
+        };
 
         // =========================================================================
-        // 3. ESTADO GLOBAL DO JOGO & FIREBASE
+        // 3. ESTADO GLOBAL DO JOGO & FIREBASE REALTIME DATABASE
         // =========================================================================
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let appId = 'amigos-de-bosta-pt';
         let firebaseReady = false;
-        let roomUnsubscribe = null;
+        let roomPollInterval = null;
+        let lastRoomSnapshotJson = '';
+
+        function getOrCreatePlayerId() {
+            let pid = sessionStorage.getItem('adb_player_id');
+            if (!pid) {
+                pid = 'plr_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
+                sessionStorage.setItem('adb_player_id', pid);
+            }
+            return pid;
+        }
 
         const state = {
             mode: null, // 'local' | 'online'
@@ -783,41 +798,82 @@
             // Estado Online
             roomCode: null,
             isHost: false,
-            myPlayerId: null,
+            myPlayerId: getOrCreatePlayerId(),
             onlineRoomData: null
         };
 
-        // Inicializar Firebase se disponível no ambiente
+        // Validar ligação ao Firebase Realtime Database via REST API
         async function initFirebase() {
-            try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    if (typeof __app_id !== 'undefined' && __app_id) {
-                        appId = __app_id;
-                    }
-                    const app = initializeApp(firebaseConfig);
-                    auth = getAuth(app);
-                    db = getFirestore(app);
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                        currentUser = cred.user;
-                    } else {
-                        const cred = await signInAnonymously(auth);
-                        currentUser = cred.user;
-                    }
-                    state.myPlayerId = currentUser.uid;
-                    firebaseReady = true;
-                }
-            } catch (err) {
-                console.warn("Firebase indisponível, modo local ativo:", err);
+            if (!CLEAN_DB_URL || !CLEAN_DB_URL.startsWith('https://')) {
                 firebaseReady = false;
+                return false;
             }
+            try {
+                const res = await fetch(`${CLEAN_DB_URL}/amigos_rooms/ping.json`);
+                firebaseReady = res.ok;
+                return firebaseReady;
+            } catch (err) {
+                console.warn("Firebase Realtime Database indisponível:", err);
+                firebaseReady = false;
+                return false;
+            }
+        }
+
+        async function rtdbGet(path) {
+            const res = await fetch(`${CLEAN_DB_URL}/${path}.json`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        }
+
+        async function rtdbPut(path, data) {
+            const res = await fetch(`${CLEAN_DB_URL}/${path}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        }
+
+        async function rtdbPatch(path, data) {
+            const res = await fetch(`${CLEAN_DB_URL}/${path}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
         }
 
         // =========================================================================
         // 4. UTILITÁRIOS DE UI & NAVEGAÇÃO
         // =========================================================================
+        const SCREENS = [
+            'screen-home',
+            'screen-local-setup',
+            'screen-online-lobby',
+            'screen-online-waiting',
+            'screen-pass-phone',
+            'screen-round',
+            'screen-reveal',
+            'screen-gameover'
+        ];
+
+        function showScreen(screenId) {
+            SCREENS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+
+            const isHome = screenId === 'screen-home';
+            const inGame = ['screen-pass-phone', 'screen-round', 'screen-reveal', 'screen-gameover'].includes(screenId);
+            document.getElementById('btn-home').classList.toggle('hidden', isHome);
+            document.getElementById('btn-scoreboard-toggle').classList.toggle('hidden', !inGame);
+            document.getElementById('header-room-badge').classList.toggle('hidden', state.mode !== 'online' || isHome || screenId === 'screen-online-lobby');
+        }
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -826,56 +882,53 @@
                 error: 'bg-red-950/95 border-red-500 text-red-100',
                 success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100'
             };
-            toast.className = `pointer-events-auto border-l-4 ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center justify-between animate-pop-in`;
-            toast.innerHTML = `<span>${message}</span>`;
+            toast.className = `pointer-events-auto border-l-4 ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold animate-pop-in flex items-center justify-between`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transform = 'translateY(-10px)';
-                toast.style.transition = 'all 0.25s ease';
+                toast.style.transition = 'opacity 0.25s ease';
                 setTimeout(() => toast.remove(), 250);
             }, 3000);
         }
 
-        function showScreen(screenId) {
-            const screens = [
-                'screen-home', 'screen-local-setup', 'screen-online-lobby',
-                'screen-online-waiting', 'screen-pass-phone', 'screen-round',
-                'screen-reveal', 'screen-gameover'
-            ];
-            screens.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.classList.add('hidden');
-            });
-            const target = document.getElementById(screenId);
-            if (target) {
-                target.classList.remove('hidden');
-                target.classList.remove('animate-pop-in');
-                void target.offsetWidth; // trigger reflow
-                target.classList.add('animate-pop-in');
-            }
-
-            // Controlar visibilidade dos botões do cabeçalho
-            const isHome = screenId === 'screen-home';
-            const isGameActive = ['screen-pass-phone', 'screen-round', 'screen-reveal', 'screen-gameover'].includes(screenId);
-            document.getElementById('btn-home').classList.toggle('hidden', isHome);
-            document.getElementById('btn-scoreboard-toggle').classList.toggle('hidden', !isGameActive);
-            document.getElementById('header-room-badge').classList.toggle('hidden', !(state.mode === 'online' && state.roomCode && !isHome));
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
         }
 
-        window.toggleSound = function() {
-            sfx.enabled = !sfx.enabled;
-            const icon = document.getElementById('sound-icon');
-            icon.className = sfx.enabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-zinc-500';
-            if (sfx.enabled) sfx.click();
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildFullDeck() {
+            return shuffleArray([...DEFAULT_CARDS, ...state.customCards]);
+        }
+
+        window.copyRoomCode = function() {
+            if (!state.roomCode) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = state.roomCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Código ${state.roomCode} copiado!`, 'success');
+                sfx.pop();
+            } catch (e) {
+                showToast(`Código da sala: ${state.roomCode}`, 'info');
+            }
+            document.body.removeChild(tempInput);
         };
 
         window.confirmQuitGame = function() {
             sfx.click();
-            if (['screen-local-setup', 'screen-online-lobby'].includes(getCurrentVisibleScreen())) {
-                returnToMainMenu();
-                return;
-            }
             document.getElementById('modal-confirm-quit').classList.remove('hidden');
         };
 
@@ -891,39 +944,45 @@
         };
 
         window.returnToMainMenu = function() {
-            if (roomUnsubscribe) {
-                roomUnsubscribe();
-                roomUnsubscribe = null;
+            if (roomPollInterval) {
+                clearInterval(roomPollInterval);
+                roomPollInterval = null;
             }
+            lastRoomSnapshotJson = '';
             state.mode = null;
             state.roomCode = null;
             state.onlineRoomData = null;
             showScreen('screen-home');
         };
 
-        function getCurrentVisibleScreen() {
-            const ids = ['screen-home', 'screen-local-setup', 'screen-online-lobby', 'screen-online-waiting', 'screen-pass-phone', 'screen-round', 'screen-reveal', 'screen-gameover'];
-            return ids.find(id => !document.getElementById(id).classList.contains('hidden')) || 'screen-home';
-        }
-
         // =========================================================================
-        // 5. GESTÃO DE BARALHO E CARTAS PERSONALIZADAS
+        // 5. GESTÃO DE BARALHO & CARTAS PERSONALIZADAS
         // =========================================================================
-        function buildFullDeck() {
-            const combined = [...DEFAULT_CARDS, ...state.customCards];
-            // Baralhar (Fisher-Yates)
-            for (let i = combined.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [combined[i], combined[j]] = [combined[j], combined[i]];
+        function loadCustomCards() {
+            try {
+                const saved = localStorage.getItem('adb_custom_cards');
+                if (saved) state.customCards = JSON.parse(saved);
+            } catch (e) {
+                state.customCards = [];
             }
-            return combined;
+            updateDeckBadges();
         }
 
-        function updateDeckCountUI() {
+        function saveCustomCards() {
+            try {
+                localStorage.setItem('adb_custom_cards', JSON.stringify(state.customCards));
+            } catch (e) {}
+            updateDeckBadges();
+        }
+
+        function updateDeckBadges() {
             const total = DEFAULT_CARDS.length + state.customCards.length;
-            document.getElementById('deck-count-badge').textContent = total;
-            document.getElementById('default-cards-count').textContent = DEFAULT_CARDS.length;
-            document.getElementById('custom-cards-counter').textContent = state.customCards.length;
+            const badge = document.getElementById('deck-count-badge');
+            const defBadge = document.getElementById('default-cards-count');
+            const custCounter = document.getElementById('custom-cards-counter');
+            if (badge) badge.textContent = total;
+            if (defBadge) defBadge.textContent = DEFAULT_CARDS.length;
+            if (custCounter) custCounter.textContent = state.customCards.length;
         }
 
         window.openCustomCardsModal = function() {
@@ -943,17 +1002,17 @@
             const text = input.value.trim();
             if (!text) return;
             state.customCards.unshift(text);
+            saveCustomCards();
             input.value = '';
-            sfx.pop();
-            updateDeckCountUI();
             renderCustomCardsList();
+            sfx.pop();
             showToast("Carta adicionada ao baralho!", "success");
         };
 
-        window.removeCustomCard = function(idx) {
+        window.removeCustomCard = function(index) {
             sfx.click();
-            state.customCards.splice(idx, 1);
-            updateDeckCountUI();
+            state.customCards.splice(index, 1);
+            saveCustomCards();
             renderCustomCardsList();
         };
 
@@ -965,7 +1024,7 @@
             }
             list.innerHTML = state.customCards.map((card, idx) => `
                 <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
-                    <span class="text-zinc-200">${escapeHTML(card)}</span>
+                    <span class="text-zinc-200 leading-snug">${escapeHtml(card)}</span>
                     <button onclick="removeCustomCard(${idx})" class="text-zinc-500 hover:text-red-400 p-1">
                         <i class="fa-solid fa-trash"></i>
                     </button>
@@ -973,14 +1032,8 @@
             `).join('');
         }
 
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag]));
-        }
-
         // =========================================================================
-        // 6. MODO LOCAL (PASSA E JOGA)
+        // 6. MODO LOCAL (PASSA E JOGA / GRUPO)
         // =========================================================================
         window.openLocalSetup = function() {
             sfx.click();
@@ -994,18 +1047,16 @@
             const input = document.getElementById('local-player-input');
             const name = input.value.trim();
             if (!name) return;
-
             if (state.localPlayers.length >= 12) {
-                showToast("Máximo de 12 jogadores atingido!", "error");
+                showToast("Máximo de 12 jogadores!", "error");
                 return;
             }
             if (state.localPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) {
                 showToast("Já existe um amigo com esse nome!", "error");
                 return;
             }
-
             state.localPlayers.push({
-                id: 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                id: 'loc_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
                 name: name,
                 score: 0
             });
@@ -1022,13 +1073,13 @@
 
         function renderLocalPlayersList() {
             const container = document.getElementById('local-players-list');
-            const countBadge = document.getElementById('local-player-count');
+            const countEl = document.getElementById('local-player-count');
             const startBtn = document.getElementById('btn-start-local');
-            const warning = document.getElementById('local-min-warning');
+            const warnEl = document.getElementById('local-min-warning');
 
-            countBadge.textContent = `${state.localPlayers.length} / 12`;
+            countEl.textContent = `${state.localPlayers.length} / 12`;
             startBtn.disabled = state.localPlayers.length < 3;
-            warning.classList.toggle('hidden', state.localPlayers.length >= 3);
+            warnEl.classList.toggle('hidden', state.localPlayers.length >= 3);
 
             if (state.localPlayers.length === 0) {
                 container.innerHTML = `<div class="w-full text-center text-xs text-zinc-600 py-4">Nenhum amigo adicionado ainda...</div>`;
@@ -1036,13 +1087,12 @@
             }
 
             container.innerHTML = state.localPlayers.map(p => `
-                <div class="bg-zinc-950 border border-zinc-700 px-3 py-1.5 rounded-xl flex items-center gap-2 text-sm font-semibold animate-pop-in">
-                    <span class="w-2 h-2 rounded-full bg-pink-500"></span>
-                    <span>${escapeHTML(p.name)}</span>
-                    <button type="button" onclick="removeLocalPlayer('${p.id}')" class="text-zinc-500 hover:text-red-400 ml-1">
+                <span class="inline-flex items-center gap-2 bg-zinc-950 border border-zinc-700 px-3 py-1.5 rounded-xl text-sm font-semibold animate-pop-in">
+                    <span>${escapeHtml(p.name)}</span>
+                    <button type="button" onclick="removeLocalPlayer('${p.id}')" class="text-zinc-500 hover:text-pink-500">
                         <i class="fa-solid fa-xmark text-xs"></i>
                     </button>
-                </div>
+                </span>
             `).join('');
         }
 
@@ -1079,7 +1129,8 @@
 
         window.startLocalGame = function() {
             if (state.localPlayers.length < 3) return;
-            sfx.cardFlip();
+            sfx.pop();
+            state.mode = 'local';
             state.localPlayers.forEach(p => p.score = 0);
             state.deck = buildFullDeck();
             state.roundNumber = 1;
@@ -1087,9 +1138,7 @@
         };
 
         function prepareLocalRound() {
-            if (state.deck.length === 0) {
-                state.deck = buildFullDeck();
-            }
+            if (state.deck.length === 0) state.deck = buildFullDeck();
             state.currentCardText = state.deck.pop();
             state.currentVoterIndex = 0;
             state.roundVotes = {};
@@ -1099,8 +1148,7 @@
             if (state.localVoteMode === 'secret') {
                 showPassPhoneScreen();
             } else {
-                // Modo rápido: todos apontam na mesa e clicam no vencedor da ronda
-                renderLocalVotingUI(null);
+                renderLocalGroupVoting();
             }
         }
 
@@ -1111,66 +1159,81 @@
         }
 
         window.revealVotingScreenForCurrentPlayer = function() {
-            sfx.cardFlip();
+            sfx.click();
             const voter = state.localPlayers[state.currentVoterIndex];
-            renderLocalVotingUI(voter);
-        };
-
-        function renderLocalVotingUI(voter) {
             document.getElementById('card-number').textContent = state.roundNumber;
             document.getElementById('question-text').textContent = state.currentCardText;
-            document.getElementById('online-voted-wait').classList.add('hidden');
+            document.getElementById('voter-indicator').textContent = `Voto de: ${voter.name}`;
+            document.getElementById('voting-instruction').innerHTML = `<i class="fa-solid fa-hand-pointer text-pink-500"></i> <span>${escapeHtml(voter.name)}, em quem votas?</span>`;
             document.getElementById('voting-area').classList.remove('hidden');
-
-            if (voter) {
-                document.getElementById('voter-indicator').textContent = `Voto de: ${voter.name}`;
-                document.getElementById('voting-instruction').innerHTML = `
-                    <i class="fa-solid fa-user-secret text-pink-500"></i>
-                    <span><strong>${escapeHTML(voter.name)}</strong>, em quem votas?</span>
-                `;
-            } else {
-                document.getElementById('voter-indicator').textContent = `Votação em Grupo`;
-                document.getElementById('voting-instruction').innerHTML = `
-                    <i class="fa-solid fa-bullhorn text-yellow-400"></i>
-                    <span>À contagem de 3, apontem! Quem foi o mais apontado?</span>
-                `;
-            }
+            document.getElementById('online-voted-wait').classList.add('hidden');
 
             const grid = document.getElementById('vote-candidates-grid');
             grid.innerHTML = state.localPlayers.map(candidate => `
-                <button onclick="castLocalVote('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border-2 border-zinc-800 hover:border-pink-500 rounded-2xl p-4 text-left flex items-center justify-between transition group">
-                    <span class="font-bold text-base text-white truncate pr-2">${escapeHTML(candidate.name)}</span>
-                    <span class="w-7 h-7 rounded-full bg-zinc-900 group-hover:bg-pink-500 flex items-center justify-center text-xs transition">
-                        👉
-                    </span>
+                <button onclick="castLocalSecretVote('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-sm flex items-center justify-between transition">
+                    <span class="truncate">${escapeHtml(candidate.name)}</span>
+                    <span class="text-xs text-zinc-500">💩</span>
+                </button>
+            `).join('');
+
+            showScreen('screen-round');
+        };
+
+        window.castLocalSecretVote = function(targetId) {
+            sfx.vote();
+            const voter = state.localPlayers[state.currentVoterIndex];
+            state.roundVotes[voter.id] = targetId;
+            state.currentVoterIndex++;
+
+            if (state.currentVoterIndex < state.localPlayers.length) {
+                showPassPhoneScreen();
+            } else {
+                revealLocalRoundResults();
+            }
+        };
+
+        function renderLocalGroupVoting() {
+            document.getElementById('card-number').textContent = state.roundNumber;
+            document.getElementById('question-text').textContent = state.currentCardText;
+            document.getElementById('voter-indicator').textContent = 'Votação em Grupo';
+            document.getElementById('voting-instruction').innerHTML = `<i class="fa-solid fa-users text-pink-500"></i> <span>Contem até 3, apontem e escolham quem teve mais votos:</span>`;
+            document.getElementById('voting-area').classList.remove('hidden');
+            document.getElementById('online-voted-wait').classList.add('hidden');
+
+            const grid = document.getElementById('vote-candidates-grid');
+            grid.innerHTML = state.localPlayers.map(candidate => `
+                <button onclick="castLocalGroupWinner('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-sm flex items-center justify-between transition">
+                    <span class="truncate">${escapeHtml(candidate.name)}</span>
+                    <span class="text-xs text-yellow-400 font-black">+1 💩</span>
                 </button>
             `).join('');
 
             showScreen('screen-round');
         }
 
-        window.castLocalVote = function(targetId) {
+        window.castLocalGroupWinner = function(winnerId) {
             sfx.vote();
-            if (state.localVoteMode === 'group') {
-                // Atribui diretamente 1 voto ao escolhido pelo grupo
-                state.roundVotes['group'] = targetId;
-                finalizeRoundResults(state.localPlayers, state.roundVotes);
-                return;
-            }
-
-            const currentVoter = state.localPlayers[state.currentVoterIndex];
-            state.roundVotes[currentVoter.id] = targetId;
-            state.currentVoterIndex++;
-
-            if (state.currentVoterIndex < state.localPlayers.length) {
-                showPassPhoneScreen();
-            } else {
-                finalizeRoundResults(state.localPlayers, state.roundVotes);
-            }
+            state.roundVotes = { group_decision: winnerId };
+            revealLocalRoundResults();
         };
 
+        function revealLocalRoundResults() {
+            sfx.reveal();
+            const counts = {};
+            state.localPlayers.forEach(p => counts[p.id] = 0);
+            Object.values(state.roundVotes).forEach(targetId => {
+                if (counts[targetId] !== undefined) counts[targetId]++;
+            });
+
+            const maxVotes = Math.max(...Object.values(counts));
+            const winners = state.localPlayers.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+            winners.forEach(w => w.score++);
+
+            renderRevealScreen(state.currentCardText, state.localPlayers, counts, winners, true);
+        }
+
         // =========================================================================
-        // 7. MODO ONLINE (TEMPO REAL COM FIRESTORE)
+        // 7. MODO ONLINE (TEMPO REAL COM FIREBASE REALTIME DATABASE)
         // =========================================================================
         window.openOnlineLobby = async function() {
             sfx.click();
@@ -1178,7 +1241,7 @@
                 await initFirebase();
             }
             if (!firebaseReady) {
-                showToast("Modo Online indisponível de momento. Usa o modo Local!", "error");
+                showToast("Não foi possível ligar ao Firebase Realtime Database. Verifica as regras!", "error");
                 return;
             }
             showScreen('screen-online-lobby');
@@ -1201,9 +1264,12 @@
                 nameInput.focus();
                 return;
             }
-            if (!firebaseReady || !currentUser) {
-                showToast("A ligar ao servidor... Tenta novamente.", "error");
-                return;
+            if (!firebaseReady) {
+                const ok = await initFirebase();
+                if (!ok) {
+                    showToast("Sem ligação ao servidor. Tenta novamente.", "error");
+                    return;
+                }
             }
 
             sfx.click();
@@ -1215,7 +1281,6 @@
                 const targetScore = parseInt(document.getElementById('online-target-score').value) || 5;
                 const deck = buildFullDeck();
 
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', roomCode);
                 const initialData = {
                     roomCode: roomCode,
                     hostId: state.myPlayerId,
@@ -1236,7 +1301,7 @@
                     updatedAt: Date.now()
                 };
 
-                await setDoc(roomRef, initialData);
+                await rtdbPut(`amigos_rooms/${roomCode}`, initialData);
                 state.mode = 'online';
                 state.roomCode = roomCode;
                 state.isHost = true;
@@ -1244,7 +1309,7 @@
                 sfx.pop();
             } catch (err) {
                 console.error(err);
-                showToast("Erro ao criar sala. Tenta novamente.", "error");
+                showToast("Erro ao criar sala. Verifica o modo de teste no Firebase.", "error");
             } finally {
                 btn.disabled = false;
             }
@@ -1266,9 +1331,12 @@
                 codeInput.focus();
                 return;
             }
-            if (!firebaseReady || !currentUser) {
-                showToast("A ligar ao servidor... Tenta novamente.", "error");
-                return;
+            if (!firebaseReady) {
+                const ok = await initFirebase();
+                if (!ok) {
+                    showToast("Sem ligação ao servidor. Tenta novamente.", "error");
+                    return;
+                }
             }
 
             sfx.click();
@@ -1276,16 +1344,14 @@
             btn.disabled = true;
 
             try {
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', roomCode);
-                const snap = await getDoc(roomRef);
+                const data = await rtdbGet(`amigos_rooms/${roomCode}`);
 
-                if (!snap.exists()) {
+                if (!data) {
                     showToast("Sala não encontrada! Verifica o código.", "error");
                     btn.disabled = false;
                     return;
                 }
 
-                const data = snap.data();
                 const playersObj = data.players || {};
 
                 if (data.status !== 'waiting' && !playersObj[state.myPlayerId]) {
@@ -1301,15 +1367,13 @@
                 }
 
                 // Adiciona ou atualiza o jogador na sala
-                await updateDoc(roomRef, {
-                    [`players.${state.myPlayerId}`]: {
-                        id: state.myPlayerId,
-                        name: playerName,
-                        score: playersObj[state.myPlayerId]?.score || 0,
-                        joinedAt: Date.now()
-                    },
-                    updatedAt: Date.now()
+                await rtdbPut(`amigos_rooms/${roomCode}/players/${state.myPlayerId}`, {
+                    id: state.myPlayerId,
+                    name: playerName,
+                    score: playersObj[state.myPlayerId]?.score || 0,
+                    joinedAt: Date.now()
                 });
+                await rtdbPatch(`amigos_rooms/${roomCode}`, { updatedAt: Date.now() });
 
                 state.mode = 'online';
                 state.roomCode = roomCode;
@@ -1325,129 +1389,126 @@
         };
 
         function subscribeToOnlineRoom(roomCode) {
-            if (roomUnsubscribe) roomUnsubscribe();
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', roomCode);
+            if (roomPollInterval) clearInterval(roomPollInterval);
+            lastRoomSnapshotJson = '';
 
-            roomUnsubscribe = onSnapshot(roomRef, (docSnap) => {
-                if (!docSnap.exists()) {
-                    showToast("A sala foi encerrada.", "error");
-                    returnToMainMenu();
-                    return;
+            const pollRoom = async () => {
+                if (state.mode !== 'online' || state.roomCode !== roomCode) return;
+                try {
+                    const data = await rtdbGet(`amigos_rooms/${roomCode}`);
+                    if (!data) {
+                        showToast("A sala foi encerrada.", "error");
+                        returnToMainMenu();
+                        return;
+                    }
+
+                    const snapshotJson = JSON.stringify(data);
+                    if (snapshotJson === lastRoomSnapshotJson) return;
+                    lastRoomSnapshotJson = snapshotJson;
+
+                    const prevStatus = state.onlineRoomData?.status;
+                    state.onlineRoomData = data;
+                    state.isHost = (data.hostId === state.myPlayerId);
+                    state.targetScore = data.targetScore || 5;
+                    state.roundNumber = data.roundNumber || 1;
+
+                    document.getElementById('header-room-code').textContent = roomCode;
+                    document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
+
+                    syncOnlineUI(data, prevStatus);
+                } catch (error) {
+                    console.error("Erro na sincronização:", error);
                 }
+            };
 
-                const data = docSnap.data();
-                const prevStatus = state.onlineRoomData?.status;
-                state.onlineRoomData = data;
-                state.isHost = (data.hostId === state.myPlayerId);
-                state.targetScore = data.targetScore || 5;
-                state.roundNumber = data.roundNumber || 1;
-
-                document.getElementById('header-room-code').textContent = roomCode;
-                document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
-
-                syncOnlineUI(data, prevStatus);
-            }, (error) => {
-                console.error("Erro na sincronização:", error);
-                showToast("Erro de ligação à sala.", "error");
-            });
+            pollRoom();
+            roomPollInterval = setInterval(pollRoom, 1200);
         }
 
         function syncOnlineUI(data, prevStatus) {
-            const playersList = Object.values(data.players || {}).sort((a, b) => a.joinedAt - b.joinedAt);
+            const playersList = Object.values(data.players || {}).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
 
             if (data.status === 'waiting') {
                 document.getElementById('waiting-room-code').textContent = data.roomCode;
                 document.getElementById('waiting-player-count').textContent = `${playersList.length} ${playersList.length === 1 ? 'jogador' : 'jogadores'}`;
 
                 document.getElementById('waiting-players-list').innerHTML = playersList.map(p => `
-                    <div class="bg-zinc-950 border border-zinc-800 px-4 py-3 rounded-2xl flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-lg">${p.id === data.hostId ? '👑' : '😎'}</span>
-                            <span class="font-bold text-sm text-white">${escapeHTML(p.name)}</span>
-                        </div>
-                        ${p.id === state.myPlayerId ? '<span class="text-[10px] font-black uppercase bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full">Tu</span>' : ''}
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 flex items-center justify-between">
+                        <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+                        ${p.id === data.hostId ? '<span class="text-[10px] font-black uppercase bg-pink-500/20 text-pink-400 px-2 py-0.5 rounded-full">Anfitrião</span>' : '<span class="text-xs text-zinc-500">Pronto</span>'}
                     </div>
                 `).join('');
 
-                const hostControls = document.getElementById('waiting-host-controls');
-                const guestMsg = document.getElementById('waiting-guest-msg');
                 const startBtn = document.getElementById('btn-start-online');
-
                 if (state.isHost) {
-                    hostControls.classList.remove('hidden');
-                    guestMsg.classList.add('hidden');
+                    document.getElementById('waiting-host-controls').classList.remove('hidden');
+                    document.getElementById('waiting-guest-msg').classList.add('hidden');
                     startBtn.disabled = playersList.length < 3;
                     startBtn.textContent = playersList.length < 3
-                        ? `Faltam ${3 - playersList.length} amigos para começar`
-                        : `Iniciar Jogo (${playersList.length} Jogadores) 🚀`;
+                        ? `Faltam ${3 - playersList.length} amigo(s)...`
+                        : `Iniciar Jogo (${playersList.length} jogadores) 🚀`;
                 } else {
-                    hostControls.classList.add('hidden');
-                    guestMsg.classList.remove('hidden');
+                    document.getElementById('waiting-host-controls').classList.add('hidden');
+                    document.getElementById('waiting-guest-msg').classList.remove('hidden');
                 }
 
                 showScreen('screen-online-waiting');
-            }
-            else if (data.status === 'voting') {
-                if (prevStatus !== 'voting') sfx.cardFlip();
+            } else if (data.status === 'voting') {
+                const votes = data.votes || {};
+                const votedIds = Object.keys(votes);
+                const myVote = votes[state.myPlayerId];
 
                 document.getElementById('card-number').textContent = data.roundNumber;
                 document.getElementById('question-text').textContent = data.currentCard;
-                document.getElementById('voter-indicator').textContent = `Sala ${data.roomCode}`;
+                document.getElementById('voter-indicator').textContent = myVote ? 'Voto enviado ✓' : 'A tua vez de votar';
 
-                const votes = data.votes || {};
-                const hasVoted = Boolean(votes[state.myPlayerId]);
-
-                if (!hasVoted) {
+                if (!myVote) {
                     document.getElementById('voting-area').classList.remove('hidden');
                     document.getElementById('online-voted-wait').classList.add('hidden');
-                    document.getElementById('voting-instruction').innerHTML = `
-                        <i class="fa-solid fa-hand-pointer text-pink-500"></i>
-                        <span>Vota secretamente em quem encaixa melhor:</span>
-                    `;
+                    document.getElementById('voting-instruction').innerHTML = `<i class="fa-solid fa-hand-pointer text-pink-500"></i> <span>Escolhe quem merece levar com esta:</span>`;
 
                     const grid = document.getElementById('vote-candidates-grid');
                     grid.innerHTML = playersList.map(candidate => `
-                        <button onclick="castOnlineVote('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border-2 border-zinc-800 hover:border-pink-500 rounded-2xl p-4 text-left flex items-center justify-between transition group">
-                            <span class="font-bold text-base text-white truncate pr-2">${escapeHTML(candidate.name)}</span>
-                            <span class="w-7 h-7 rounded-full bg-zinc-900 group-hover:bg-pink-500 flex items-center justify-center text-xs transition">
-                                👉
-                            </span>
+                        <button onclick="castOnlineVote('${candidate.id}')" class="btn-party bg-zinc-950 hover:bg-pink-600/20 border border-zinc-700 hover:border-pink-500 rounded-2xl p-3.5 text-left font-bold text-sm flex items-center justify-between transition">
+                            <span class="truncate">${escapeHtml(candidate.name)}</span>
+                            <span class="text-xs text-zinc-500">💩</span>
                         </button>
                     `).join('');
                 } else {
                     document.getElementById('voting-area').classList.add('hidden');
                     document.getElementById('online-voted-wait').classList.remove('hidden');
-
-                    const votedCount = Object.keys(votes).length;
-                    document.getElementById('online-vote-progress').textContent = `${votedCount} de ${playersList.length} amigos já votaram...`;
+                    document.getElementById('online-vote-progress').textContent = `${votedIds.length} de ${playersList.length} amigos já votaram...`;
 
                     document.getElementById('online-voters-status').innerHTML = playersList.map(p => {
-                        const done = Boolean(votes[p.id]);
+                        const hasVoted = Boolean(votes[p.id]);
                         return `
-                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${done ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
-                                ${done ? '✅' : '⏳'} ${escapeHTML(p.name)}
+                            <span class="text-xs px-3 py-1 rounded-full font-semibold border ${hasVoted ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
+                                ${hasVoted ? '✓' : '⏳'} ${escapeHtml(p.name)}
                             </span>
                         `;
                     }).join('');
+                }
 
-                    // Se todos votaram e sou o anfitrião, calcula e avança para revelação
-                    if (state.isHost && votedCount >= playersList.length) {
-                        processOnlineRoundReveal(data, playersList);
-                    }
+                // Se todos votaram e sou o anfitrião, fecha a votação e revela
+                if (state.isHost && playersList.length > 0 && votedIds.length >= playersList.length) {
+                    processOnlineRoundReveal(data, playersList);
                 }
 
                 showScreen('screen-round');
-            }
-            else if (data.status === 'reveal') {
+            } else if (data.status === 'reveal') {
                 if (prevStatus !== 'reveal') sfx.reveal();
-                renderRevealScreen(playersList, data.votes || {}, data.currentCard, state.isHost);
-            }
-            else if (data.status === 'gameover') {
-                if (prevStatus !== 'gameover') {
-                    sfx.victory();
-                    launchConfetti();
-                }
-                renderGameOverScreen(playersList, data.targetScore, state.isHost);
+                const votes = data.votes || {};
+                const counts = {};
+                playersList.forEach(p => counts[p.id] = 0);
+                Object.values(votes).forEach(targetId => {
+                    if (counts[targetId] !== undefined) counts[targetId]++;
+                });
+                const maxVotes = Math.max(...Object.values(counts));
+                const winners = playersList.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
+
+                renderRevealScreen(data.currentCard, playersList, counts, winners, state.isHost);
+            } else if (data.status === 'gameover') {
+                renderGameOverScreen(playersList, state.isHost);
             }
         }
 
@@ -1461,13 +1522,12 @@
             if (deck.length === 0) deck = buildFullDeck();
             const nextCard = deck.pop();
 
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
-            await updateDoc(roomRef, {
+            await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                 status: 'voting',
                 roundNumber: 1,
                 currentCard: nextCard,
                 deck: deck,
-                votes: {},
+                votes: null,
                 updatedAt: Date.now()
             });
         };
@@ -1475,11 +1535,8 @@
         window.castOnlineVote = async function(targetId) {
             if (!state.roomCode || !state.myPlayerId) return;
             sfx.vote();
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
-            await updateDoc(roomRef, {
-                [`votes.${state.myPlayerId}`]: targetId,
-                updatedAt: Date.now()
-            });
+            await rtdbPut(`amigos_rooms/${state.roomCode}/votes/${state.myPlayerId}`, targetId);
+            await rtdbPatch(`amigos_rooms/${state.roomCode}`, { updatedAt: Date.now() });
         };
 
         async function processOnlineRoundReveal(data, playersList) {
@@ -1498,94 +1555,49 @@
                 updatedPlayers[w.id].score = (updatedPlayers[w.id].score || 0) + 1;
             });
 
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
-            await updateDoc(roomRef, {
+            await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                 status: 'reveal',
                 players: updatedPlayers,
                 updatedAt: Date.now()
             });
         }
 
-        window.copyRoomCode = function() {
-            if (!state.roomCode) return;
-            const tempInput = document.createElement('input');
-            tempInput.value = state.roomCode;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            sfx.pop();
-            showToast(`Código ${state.roomCode} copiado!`, "success");
-        };
-
         // =========================================================================
-        // 8. REVELAÇÃO DE RESULTADOS, PLACAR & FIM DE JOGO (COMUM)
+        // 8. ECRÃS PARTILHADOS (REVELAÇÃO, PLACAR & FIM DE JOGO)
         // =========================================================================
-        function finalizeRoundResults(players, votes) {
-            sfx.reveal();
-            const counts = {};
-            players.forEach(p => counts[p.id] = 0);
-            Object.values(votes).forEach(targetId => {
-                if (counts[targetId] !== undefined) counts[targetId]++;
-            });
-
-            const maxVotes = Math.max(...Object.values(counts));
-            const winners = players.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
-            winners.forEach(w => w.score += 1);
-
-            renderRevealScreen(players, votes, state.currentCardText, true);
-        }
-
-        function renderRevealScreen(players, votes, questionText, canAdvance) {
+        function renderRevealScreen(questionText, playersList, counts, winners, canAdvance) {
             document.getElementById('reveal-question-recap').textContent = `"${questionText}"`;
+            document.getElementById('round-winner-names').textContent = winners.length > 0
+                ? winners.map(w => w.name).join(' & ')
+                : 'Empate técnico!';
 
-            const counts = {};
-            players.forEach(p => counts[p.id] = 0);
-            Object.values(votes).forEach(targetId => {
-                if (counts[targetId] !== undefined) counts[targetId]++;
-            });
+            const totalVotes = Math.max(1, Object.values(counts).reduce((a, b) => a + b, 0));
+            const sorted = [...playersList].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
 
-            const totalVotes = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
-            const maxVotes = Math.max(...Object.values(counts));
-            const winners = players.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
-
-            document.getElementById('round-winner-names').textContent =
-                winners.length > 0 ? winners.map(w => w.name).join(' & ') : 'Empate Geral';
-
-            // Ordenar jogadores por votos nesta ronda
-            const sortedByVotes = [...players].sort((a, b) => counts[b.id] - counts[a.id]);
-
-            document.getElementById('vote-results-bars').innerHTML = sortedByVotes.map(p => {
-                const v = counts[p.id];
+            document.getElementById('vote-results-bars').innerHTML = sorted.map(p => {
+                const v = counts[p.id] || 0;
                 const pct = Math.round((v / totalVotes) * 100);
-                const isWinner = v === maxVotes && maxVotes > 0;
+                const isWinner = winners.some(w => w.id === p.id);
                 return `
                     <div>
                         <div class="flex justify-between text-xs font-bold mb-1">
-                            <span class="${isWinner ? 'text-yellow-400' : 'text-zinc-300'}">
-                                ${isWinner ? '💩 ' : ''}${escapeHTML(p.name)}
-                            </span>
+                            <span class="${isWinner ? 'text-yellow-400' : 'text-zinc-300'}">${escapeHtml(p.name)} ${isWinner ? '💩' : ''}</span>
                             <span class="text-zinc-400">${v} ${v === 1 ? 'voto' : 'votos'} (${pct}%)</span>
                         </div>
-                        <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
-                            <div class="h-full rounded-full transition-all duration-700 ${isWinner ? 'bg-gradient-to-r from-pink-500 to-yellow-400' : 'bg-zinc-700'}" style="width: ${pct}%"></div>
+                        <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                            <div class="h-full rounded-full transition-all duration-500 ${isWinner ? 'bg-gradient-to-r from-yellow-400 to-pink-500' : 'bg-zinc-700'}" style="width: ${pct}%"></div>
                         </div>
                     </div>
                 `;
             }).join('');
 
+            const hasChampion = playersList.some(p => p.score >= state.targetScore);
             const nextBtn = document.getElementById('btn-next-round');
-            const waitText = document.getElementById('reveal-wait-host');
+            const waitMsg = document.getElementById('reveal-wait-host');
 
-            if (canAdvance) {
-                nextBtn.classList.remove('hidden');
-                waitText.classList.add('hidden');
-                const someoneWonGame = players.some(p => p.score >= state.targetScore);
-                nextBtn.textContent = someoneWonGame ? 'Ver Campeão Final 🏆' : 'Próxima Carta ➡️';
-            } else {
-                nextBtn.classList.add('hidden');
-                waitText.classList.remove('hidden');
-            }
+            nextBtn.textContent = hasChampion ? 'Ver Campeão Final 🏆' : 'Próxima Carta ➡️';
+            nextBtn.classList.toggle('hidden', !canAdvance);
+            waitMsg.classList.toggle('hidden', canAdvance);
 
             showScreen('screen-reveal');
         }
@@ -1595,9 +1607,7 @@
             if (state.mode === 'local') {
                 const hasChampion = state.localPlayers.some(p => p.score >= state.targetScore);
                 if (hasChampion) {
-                    sfx.victory();
-                    launchConfetti();
-                    renderGameOverScreen(state.localPlayers, state.targetScore, true);
+                    renderGameOverScreen(state.localPlayers, true);
                 } else {
                     state.roundNumber++;
                     prepareLocalRound();
@@ -1605,10 +1615,9 @@
             } else if (state.mode === 'online' && state.isHost && state.onlineRoomData) {
                 const players = Object.values(state.onlineRoomData.players || {});
                 const hasChampion = players.some(p => p.score >= state.targetScore);
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
 
                 if (hasChampion) {
-                    await updateDoc(roomRef, {
+                    await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                         status: 'gameover',
                         updatedAt: Date.now()
                     });
@@ -1617,20 +1626,25 @@
                     if (deck.length === 0) deck = buildFullDeck();
                     const nextCard = deck.pop();
 
-                    await updateDoc(roomRef, {
+                    await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                         status: 'voting',
                         roundNumber: (state.onlineRoomData.roundNumber || 1) + 1,
                         currentCard: nextCard,
                         deck: deck,
-                        votes: {},
+                        votes: null,
                         updatedAt: Date.now()
                     });
                 }
             }
         };
 
-        function renderGameOverScreen(players, targetScore, canRestart) {
-            const sorted = [...players].sort((a, b) => b.score - a.score);
+        function renderGameOverScreen(playersList, canRestart) {
+            sfx.win();
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+            }
+
+            const sorted = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
             const topScore = sorted[0]?.score || 0;
             const champions = sorted.filter(p => p.score === topScore);
 
@@ -1638,18 +1652,16 @@
             document.getElementById('champion-score').textContent = topScore;
 
             document.getElementById('final-leaderboard').innerHTML = sorted.map((p, idx) => `
-                <div class="flex items-center justify-between py-2 px-3 rounded-xl ${idx === 0 ? 'bg-yellow-400/15 border border-yellow-400/40' : 'bg-zinc-900/60'}">
+                <div class="flex items-center justify-between py-2 px-3 rounded-xl ${idx === 0 ? 'bg-yellow-400/15 border border-yellow-400/40' : 'bg-zinc-900/80'}">
                     <div class="flex items-center gap-2.5">
                         <span class="font-display font-black text-sm ${idx === 0 ? 'text-yellow-400' : 'text-zinc-500'}">#${idx + 1}</span>
-                        <span class="font-bold text-sm text-white">${escapeHTML(p.name)}</span>
+                        <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
                     </div>
-                    <span class="font-black text-sm text-pink-400">${p.score} 💩</span>
+                    <span class="font-display font-black text-sm text-pink-400">${p.score || 0} 💩</span>
                 </div>
             `).join('');
 
-            const restartBtn = document.getElementById('btn-play-again');
-            restartBtn.classList.toggle('hidden', !canRestart);
-
+            document.getElementById('btn-play-again').classList.toggle('hidden', !canRestart);
             showScreen('screen-gameover');
         }
 
@@ -1664,14 +1676,13 @@
                 });
                 const deck = buildFullDeck();
                 const firstCard = deck.pop();
-                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'amigos_rooms', state.roomCode);
-                await updateDoc(roomRef, {
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
                     status: 'voting',
                     roundNumber: 1,
                     players: resetPlayers,
                     deck: deck,
                     currentCard: firstCard,
-                    votes: {},
+                    votes: null,
                     updatedAt: Date.now()
                 });
             }
@@ -1680,48 +1691,34 @@
         window.toggleScoreboardModal = function() {
             sfx.click();
             const modal = document.getElementById('modal-scoreboard');
-            if (!modal.classList.contains('hidden')) {
-                modal.classList.add('hidden');
-                return;
+            const isHidden = modal.classList.contains('hidden');
+            if (isHidden) {
+                const players = state.mode === 'online' && state.onlineRoomData
+                    ? Object.values(state.onlineRoomData.players || {})
+                    : state.localPlayers;
+                const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
+
+                document.getElementById('modal-target-score').textContent = `${state.targetScore} 💩`;
+                document.getElementById('modal-scoreboard-list').innerHTML = sorted.map((p, idx) => `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-display font-bold text-xs text-zinc-500">#${idx + 1}</span>
+                            <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+                        </div>
+                        <span class="font-display font-black text-yellow-400">${p.score || 0} 💩</span>
+                    </div>
+                `).join('');
             }
-
-            const players = state.mode === 'online'
-                ? Object.values(state.onlineRoomData?.players || {})
-                : state.localPlayers;
-
-            const sorted = [...players].sort((a, b) => b.score - a.score);
-            document.getElementById('modal-target-score').textContent = `${state.targetScore} 💩`;
-
-            document.getElementById('modal-scoreboard-list').innerHTML = sorted.map((p, idx) => `
-                <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-2xl flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="text-xs font-black text-zinc-500 w-5">#${idx + 1}</span>
-                        <span class="font-bold text-sm text-white">${escapeHTML(p.name)}</span>
-                    </div>
-                    <div class="flex items-center gap-1 font-black text-yellow-400">
-                        <span>${p.score}</span>
-                        <span>💩</span>
-                    </div>
-                </div>
-            `).join('');
-
-            modal.classList.remove('hidden');
+            modal.classList.toggle('hidden');
         };
 
-        function launchConfetti() {
-            if (typeof confetti !== 'function') return;
-            confetti({
-                particleCount: 90,
-                spread: 75,
-                origin: { y: 0.6 },
-                colors: ['#ff007f', '#ffe600', '#00f3ff', '#8a2be2']
-            });
-        }
-
-        // Inicialização ao carregar a página
+        // =========================================================================
+        // 9. INICIALIZAÇÃO
+        // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
-            updateDeckCountUI();
+            loadCustomCards();
             initFirebase();
+            showScreen('screen-home');
         });
     </script>
 </body>
