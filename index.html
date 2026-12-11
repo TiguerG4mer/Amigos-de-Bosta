@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Amigos de Bosta - Edição Digital</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💩</text></svg>">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Poppins & Space Grotesk -->
@@ -252,11 +253,13 @@
                     <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400 block mb-2">
                         Meta de pontos de 💩:
                     </label>
-                    <div class="grid grid-cols-4 gap-2" id="local-target-score-selector">
-                        <button type="button" onclick="setTargetScore(3)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="3">3 💩</button>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="local-target-score-selector">
                         <button type="button" onclick="setTargetScore(5)" class="target-btn py-2.5 rounded-xl font-bold border-2 border-pink-500 bg-pink-500/20 text-white" data-score="5">5 💩</button>
-                        <button type="button" onclick="setTargetScore(7)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="7">7 💩</button>
                         <button type="button" onclick="setTargetScore(10)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="10">10 💩</button>
+                        <button type="button" onclick="setTargetScore(15)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="15">15 💩</button>
+                        <button type="button" onclick="setTargetScore(20)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="20">20 💩</button>
+                        <button type="button" onclick="setTargetScore(25)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="25">25 💩</button>
+                        <button type="button" onclick="setTargetScore(30)" class="target-btn py-2.5 rounded-xl font-bold border border-zinc-700 bg-zinc-950 text-zinc-300" data-score="30">30 💩</button>
                     </div>
                 </div>
 
@@ -308,10 +311,12 @@
                                 <option value="12">12 jog.</option>
                             </select>
                             <select id="online-target-score" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none">
-                                <option value="3">Meta: 3 💩</option>
                                 <option value="5" selected>Meta: 5 💩</option>
-                                <option value="7">Meta: 7 💩</option>
                                 <option value="10">Meta: 10 💩</option>
+                                <option value="15">Meta: 15 💩</option>
+                                <option value="20">Meta: 20 💩</option>
+                                <option value="25">Meta: 25 💩</option>
+                                <option value="30">Meta: 30 💩</option>
                             </select>
                         </div>
                     </div>
@@ -397,6 +402,9 @@
                 <i class="fa-solid fa-spinner fa-spin text-cyan-400 mr-2"></i>
                 À espera que o anfitrião inicie a partida...
             </div>
+            <button id="btn-toggle-ready" type="button" onclick="toggleReadyStatus()" class="btn-party bg-emerald-600 hover:bg-emerald-500 w-full py-3 rounded-xl font-black text-sm text-white">
+                ✅ Estou pronto
+            </button>
         </section>
 
         <!-- ECRÃ 5: PASSA O TELEMÓVEL (VOTO SECRETO LOCAL) -->
@@ -574,9 +582,14 @@
                 Meta da partida: <strong id="modal-target-score" class="text-yellow-400">5 💩</strong>
             </p>
             <div id="modal-scoreboard-list" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
-            <button id="btn-midgame-restart" type="button" onclick="restartGameFromModal()" class="btn-party btn-gradient-pink w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider text-white">
-                🔄 Reiniciar Partida do Zero
-            </button>
+            <div id="scoreboard-admin-actions" class="space-y-2">
+                <button id="btn-midgame-restart" type="button" onclick="restartGameFromModal()" class="btn-party btn-gradient-pink w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider text-white">
+                    🔄 Reiniciar Partida do Zero
+                </button>
+                <button id="btn-end-game" type="button" onclick="endOnlineGameEarly()" class="btn-party bg-red-600 hover:bg-red-500 w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider text-white">
+                    🏁 Acabar o jogo e voltar à sala
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1326,6 +1339,7 @@
                             name,
                             score: 0,
                             isHost: true,
+                            isReady: true,
                             joinedAt: Date.now()
                         }
                     },
@@ -1397,6 +1411,7 @@
                     name,
                     score: 0,
                     isHost: false,
+                    isReady: true,
                     joinedAt: Date.now()
                 };
 
@@ -1468,6 +1483,59 @@
             }
         };
 
+        window.toggleReadyStatus = async function() {
+            if (!state.roomCode || !state.myPlayerId) return;
+            try {
+                const room = await rtdbGet(`amigos_rooms/${state.roomCode}`);
+                const me = room?.players?.[state.myPlayerId];
+                if (!me) return;
+                await rtdbPatch(`amigos_rooms/${state.roomCode}/players/${state.myPlayerId}`, {
+                    isReady: me.isReady === false,
+                    updatedAt: Date.now()
+                });
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, { updatedAt: Date.now() });
+                await syncOnlineRoomOnce();
+            } catch (err) {
+                showToast('Não foi possível atualizar o estado: ' + err.message, 'error');
+            }
+        };
+
+        window.kickPlayer = async function(playerId) {
+            if (!state.isHost || !state.roomCode || !playerId || playerId === state.myPlayerId) return;
+            const player = state.onlineRoomData?.players?.[playerId];
+            if (!player || !confirm(`Queres mesmo expulsar ${player.name} da sala?`)) return;
+            try {
+                await rtdbSet(`amigos_rooms/${state.roomCode}/players/${playerId}`, null);
+                await rtdbSet(`amigos_rooms/${state.roomCode}/votes/${playerId}`, null);
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, { updatedAt: Date.now() });
+                showToast(`${player.name} foi expulso da sala.`, 'success');
+                await syncOnlineRoomOnce();
+            } catch (err) {
+                showToast('Erro ao expulsar jogador: ' + err.message, 'error');
+            }
+        };
+
+        window.endOnlineGameEarly = async function() {
+            if (state.mode !== 'online' || !state.isHost || !state.roomCode || !state.onlineRoomData) return;
+            if (!confirm('Acabar a partida agora e regressar à sala de espera? Os pontos atuais serão repostos a zero.')) return;
+            try {
+                const resetPlayers = {};
+                Object.values(state.onlineRoomData.players || {}).forEach(p => {
+                    resetPlayers[p.id] = { ...p, score: 0, isReady: true };
+                });
+                await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
+                    status: 'waiting', players: resetPlayers, roundNumber: 1,
+                    currentCard: '', currentCategory: '🔥 Clássica', deck: null,
+                    votes: null, tiebreaker: null, updatedAt: Date.now()
+                });
+                document.getElementById('modal-scoreboard').classList.add('hidden');
+                showToast('Partida terminada. Todos regressaram à sala!', 'success');
+                await syncOnlineRoomOnce();
+            } catch (err) {
+                showToast('Não foi possível terminar a partida: ' + err.message, 'error');
+            }
+        };
+
         window.sendLiveReaction = async function(emoji) {
             sfx.pop();
             spawnFloatingReaction(state.myPlayerName || "Amigo", emoji);
@@ -1519,6 +1587,11 @@
                     returnToMainMenu();
                     return;
                 }
+                if (!room.players || !room.players[state.myPlayerId]) {
+                    showToast('Foste removido desta sala pelo anfitrião.', 'error');
+                    returnToMainMenu();
+                    return;
+                }
                 state.onlineRoomData = room;
                 state.targetScore = room.targetScore || 5;
                 state.isHost = room.hostId === state.myPlayerId;
@@ -1531,6 +1604,10 @@
             const players = Object.values(state.onlineRoomData.players || {});
             if (players.length < 3) {
                 showToast("É preciso pelo menos 3 jogadores para iniciar!", "error");
+                return;
+            }
+            if (players.some(p => p.isReady === false)) {
+                showToast("Todos os jogadores têm de estar prontos antes de começar!", "error");
                 return;
             }
 
@@ -1569,11 +1646,14 @@
                 document.getElementById('waiting-room-code').textContent = room.code;
                 document.getElementById('waiting-player-count').textContent = `${players.length} / ${room.maxPlayers || 12}`;
                 document.getElementById('waiting-players-list').innerHTML = players.map(p => `
-                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 flex items-center justify-between">
-                        <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
-                        <span class="text-[11px] font-bold uppercase ${p.isHost ? 'text-yellow-400' : 'text-cyan-400'}">
-                            ${p.isHost ? '👑 Anfitrião' : 'Pronto'}
-                        </span>
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-white truncate">${escapeHtml(p.name)} ${p.id === state.myPlayerId ? '<span class="text-cyan-400 text-[10px]">(Tu)</span>' : ''}</div>
+                            <span class="text-[10px] font-bold uppercase ${p.isHost ? 'text-yellow-400' : (p.isReady === false ? 'text-orange-300' : 'text-emerald-400')}">
+                                ${p.isHost ? '👑 Anfitrião' : (p.isReady === false ? '⏸️ Ausente / não pronto' : '✅ Pronto')}
+                            </span>
+                        </div>
+                        ${state.isHost && !p.isHost ? `<button type="button" onclick="kickPlayer('${p.id}')" class="shrink-0 bg-red-500/15 border border-red-500/40 text-red-300 hover:bg-red-500 hover:text-white px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase">Expulsar</button>` : ''}
                     </div>
                 `).join('');
 
@@ -1595,6 +1675,20 @@
 
                 document.getElementById('waiting-host-controls').classList.toggle('hidden', !state.isHost);
                 document.getElementById('waiting-guest-msg').classList.toggle('hidden', state.isHost);
+                const myPlayer = room.players?.[state.myPlayerId];
+                const readyBtn = document.getElementById('btn-toggle-ready');
+                readyBtn.classList.toggle('hidden', !myPlayer);
+                readyBtn.textContent = myPlayer?.isReady === false ? '⏸️ Estou indisponível — voltar a pronto' : '✅ Estou pronto';
+                readyBtn.className = myPlayer?.isReady === false
+                    ? 'btn-party bg-orange-600 hover:bg-orange-500 w-full py-3 rounded-xl font-black text-sm text-white'
+                    : 'btn-party bg-emerald-600 hover:bg-emerald-500 w-full py-3 rounded-xl font-black text-sm text-white';
+                const allReady = players.length >= 3 && players.every(p => p.isReady !== false);
+                const startOnlineBtn = document.getElementById('btn-start-online');
+                if (startOnlineBtn) {
+                    startOnlineBtn.disabled = !allReady;
+                    startOnlineBtn.classList.toggle('opacity-40', !allReady);
+                    startOnlineBtn.title = allReady ? '' : 'Todos os jogadores têm de estar prontos (mínimo 3).';
+                }
                 showScreen('screen-online-waiting');
                 return;
             }
@@ -2017,6 +2111,10 @@
         }
 
         window.restartGame = async function() {
+            if (state.mode === 'online' && !state.isHost) {
+                showToast('Apenas o anfitrião pode reiniciar a partida.', 'info');
+                return;
+            }
             sfx.click();
             if (state.mode === 'local') {
                 startLocalGame();
@@ -2053,6 +2151,9 @@
                 const sorted = [...players].sort((a, b) => (b.score || 0) - (a.score || 0));
 
                 document.getElementById('modal-target-score').textContent = `${state.targetScore} 💩`;
+                const adminActions = document.getElementById('scoreboard-admin-actions');
+                adminActions.classList.toggle('hidden', state.mode === 'online' && !state.isHost);
+                document.getElementById('btn-end-game').classList.toggle('hidden', state.mode !== 'online' || !state.isHost);
                 document.getElementById('modal-scoreboard-list').innerHTML = sorted.map((p, idx) => {
                     const badge = getRankTitle(p.score || 0, state.targetScore, idx === 0);
                     return `
