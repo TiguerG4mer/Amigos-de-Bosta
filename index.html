@@ -216,9 +216,9 @@
                     <i class="fa-solid fa-chevron-right opacity-80"></i>
                 </button>
 
-                <button type="button" onclick="openCustomCardsModal()" class="w-full py-3.5 px-5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-layer-group text-yellow-400"></i>
-                    <span>Baralho & Cartas Personalizadas (<span id="deck-count-badge">60</span>)</span>
+                <button type="button" onclick="openAllQuestionsModal('home')" class="w-full py-3.5 px-5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-list-check text-yellow-400"></i>
+                    <span>Ver todas as perguntas (<span id="deck-count-badge">60</span>)</span>
                 </button>
             </div>
         </section>
@@ -361,6 +361,10 @@
                     <div id="waiting-players-list" class="space-y-2 max-h-44 overflow-y-auto"></div>
                 </div>
             </div>
+
+            <button id="btn-admin-view-questions" type="button" onclick="openAllQuestionsModal('admin')" class="hidden btn-party bg-yellow-500/15 border border-yellow-400/40 text-yellow-200 w-full py-3 rounded-xl font-black text-sm">
+                👑 Ver as 60 perguntas antes de começar
+            </button>
 
             <!-- Cartas Personalizadas da Sala antes de iniciar -->
             <div class="bg-zinc-900/90 border border-yellow-500/30 rounded-3xl p-5 shadow-xl space-y-3">
@@ -559,7 +563,7 @@
                     <button id="btn-play-again" type="button" onclick="restartGame()" class="btn-party btn-gradient-pink flex-1 py-3.5 rounded-xl font-bold text-white text-sm uppercase">
                         Jogar Outra Vez 🔄
                     </button>
-                    <button type="button" onclick="returnToMainMenu()" class="btn-party bg-zinc-800 hover:bg-zinc-700 flex-1 py-3.5 rounded-xl font-bold text-white text-sm uppercase">
+                    <button type="button" onclick="confirmQuitGame()" class="btn-party bg-zinc-800 hover:bg-zinc-700 flex-1 py-3.5 rounded-xl font-bold text-white text-sm uppercase">
                         Menu Inicial
                     </button>
                 </div>
@@ -623,6 +627,20 @@
                     Fechar
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONSULTA DE TODAS AS PERGUNTAS -->
+    <div id="modal-all-questions" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-zinc-900 border border-yellow-500/30 rounded-3xl w-full max-w-2xl p-5 sm:p-6 shadow-2xl flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between gap-3 mb-2">
+                <div><h3 class="font-display text-xl font-bold text-white">📚 Todas as perguntas</h3><p id="all-questions-subtitle" class="text-xs text-zinc-400 mt-1">Consulta do baralho completo.</p></div>
+                <button type="button" onclick="closeAllQuestionsModal()" class="shrink-0 text-zinc-400 hover:text-white w-9 h-9 rounded-full bg-zinc-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input id="all-questions-search" type="search" oninput="renderAllQuestionsList()" placeholder="Pesquisar uma pergunta..." class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-400 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none my-3">
+            <div class="flex justify-between text-xs text-zinc-400 mb-2"><span id="all-questions-count">60 perguntas</span><span>Baralho completo</span></div>
+            <div id="all-questions-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+            <button type="button" onclick="closeAllQuestionsModal()" class="mt-4 bg-zinc-800 hover:bg-zinc-700 text-white font-bold px-4 py-3 rounded-xl">Fechar</button>
         </div>
     </div>
 
@@ -709,6 +727,8 @@
             { text: "Quem tem mais cara de quem ia preso por fraude fiscal criativa?", category: "💸 Dinheiro & Trabalho" },
             { text: "Quem é o maior Amigo de Bosta deste grupo?", category: "💩 Especial" }
         ];
+
+
 
         // =========================================================================
         // 2. SINTETIZADOR DE SONS (WEB AUDIO API)
@@ -961,6 +981,43 @@
             if (badge) badge.textContent = total;
         }
 
+        window.openAllQuestionsModal = function(source = 'home') {
+            if (source === 'admin' && (state.mode !== 'online' || !state.isHost || !state.roomCode)) return;
+            sfx.click();
+            const subtitle = document.getElementById('all-questions-subtitle');
+            subtitle.textContent = source === 'admin'
+                ? 'Pré-visualização exclusiva do anfitrião — as 60 perguntas originais.'
+                : 'Consulta as 60 perguntas originais incluídas no jogo.';
+            document.getElementById('all-questions-search').value = '';
+            document.getElementById('modal-all-questions').dataset.source = source;
+            renderAllQuestionsList();
+            document.getElementById('modal-all-questions').classList.remove('hidden');
+        };
+
+        window.closeAllQuestionsModal = function() {
+            document.getElementById('modal-all-questions').classList.add('hidden');
+            sfx.click();
+        };
+
+        window.renderAllQuestionsList = function() {
+            const query = (document.getElementById('all-questions-search').value || '').trim().toLocaleLowerCase('pt-PT');
+            const modal = document.getElementById('modal-all-questions');
+            const source = modal.dataset.source || 'home';
+            const items = [
+                ...DEFAULT_CARDS.map((c, i) => ({...normalizeCardObj(c), origin: 'Original'})),
+                ...state.customCards.map(c => ({text:c, category:'✨ Personalizada', origin:'Personalizada'})),
+                ...(source === 'admin' ? (state.onlineRoomData?.roomCustomCards || []).map(c => ({text:c, category:'🃏 Da Sala', origin:'Sala'})) : [])
+            ];
+            const filtered = items.filter(c => !query || `${c.text} ${c.category} ${c.origin}`.toLocaleLowerCase('pt-PT').includes(query));
+            document.getElementById('all-questions-count').textContent = `${filtered.length} de ${items.length} perguntas`;
+            const list = document.getElementById('all-questions-list');
+            list.innerHTML = filtered.length ? filtered.map((c, i) => `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-3 flex gap-3 items-start">
+                    <span class="text-[10px] font-black text-zinc-500 pt-0.5">${items.indexOf(c)+1}.</span>
+                    <div class="min-w-0"><p class="text-sm text-zinc-100 leading-snug">${escapeHtml(c.text)}</p><p class="text-[10px] text-zinc-500 mt-1">${escapeHtml(c.category)} · ${escapeHtml(c.origin)}</p></div>
+                </div>`).join('') : '<div class="text-center text-zinc-500 text-sm py-10">Não foram encontradas perguntas.</div>';
+        };
+
         window.openCustomCardsModal = function() {
             sfx.click();
             renderCustomCardsList();
@@ -1021,11 +1078,32 @@
             document.getElementById('modal-confirm-quit').classList.remove('hidden');
         };
 
-        window.executeQuitGame = function() {
+        window.executeQuitGame = async function() {
             sfx.click();
             document.getElementById('modal-confirm-quit').classList.add('hidden');
+            await leaveOnlineRoom();
             returnToMainMenu();
         };
+
+        async function leaveOnlineRoom() {
+            if (state.mode !== 'online' || !state.roomCode || !state.myPlayerId) return;
+            const code = state.roomCode;
+            const playerId = state.myPlayerId;
+            const wasHost = state.isHost;
+            stopOnlinePolling();
+            try {
+                if (wasHost) {
+                    // A sala é apagada: os restantes jogadores detetam a ausência e regressam ao menu.
+                    await rtdbSet(`amigos_rooms/${code}`, null);
+                } else {
+                    await rtdbSet(`amigos_rooms/${code}/players/${playerId}`, null);
+                    await rtdbSet(`amigos_rooms/${code}/votes/${playerId}`, null);
+                    await rtdbPatch(`amigos_rooms/${code}`, { updatedAt: Date.now() });
+                }
+            } catch (err) {
+                showToast('Não foi possível concluir a saída da sala: ' + err.message, 'error');
+            }
+        }
 
         window.restartGameFromModal = async function() {
             sfx.click();
@@ -1048,6 +1126,7 @@
             state.roundVotes = {};
             state.localTieState = null;
             document.getElementById('modal-scoreboard').classList.add('hidden');
+            document.getElementById('modal-all-questions').classList.add('hidden');
             showScreen('screen-home');
         }
 
@@ -1340,7 +1419,8 @@
                             score: 0,
                             isHost: true,
                             isReady: true,
-                            joinedAt: Date.now()
+                            joinedAt: Date.now(),
+                            lastSeenAt: Date.now()
                         }
                     },
                     votes: null,
@@ -1412,7 +1492,8 @@
                     score: 0,
                     isHost: false,
                     isReady: true,
-                    joinedAt: Date.now()
+                    joinedAt: Date.now(),
+                    lastSeenAt: Date.now()
                 };
 
                 await rtdbSet(`amigos_rooms/${code}/players/${playerId}`, newPlayer);
@@ -1583,14 +1664,31 @@
             try {
                 const room = await rtdbGet(`amigos_rooms/${state.roomCode}`);
                 if (!room) {
-                    showToast("A sala foi encerrada.", "info");
+                    showToast("O anfitrião encerrou a sala. Todos regressaram ao menu.", "info");
                     returnToMainMenu();
                     return;
                 }
                 if (!room.players || !room.players[state.myPlayerId]) {
-                    showToast('Foste removido desta sala pelo anfitrião.', 'error');
+                    showToast('Já não estás nesta sala.', 'info');
                     returnToMainMenu();
                     return;
+                }
+
+                // Heartbeat: permite ao anfitrião limpar jogadores que fecharam o jogo sem usar o botão Sair.
+                if (Date.now() - (state.lastHeartbeatAt || 0) > 5000) {
+                    state.lastHeartbeatAt = Date.now();
+                    await rtdbPatch(`amigos_rooms/${state.roomCode}/players/${state.myPlayerId}`, { lastSeenAt: state.lastHeartbeatAt });
+                    room.players[state.myPlayerId].lastSeenAt = state.lastHeartbeatAt;
+                }
+                if (room.hostId === state.myPlayerId) {
+                    const staleBefore = Date.now() - 15000;
+                    const staleIds = Object.values(room.players).filter(p => p.id !== state.myPlayerId && p.lastSeenAt && p.lastSeenAt < staleBefore).map(p => p.id);
+                    for (const staleId of staleIds) {
+                        await rtdbSet(`amigos_rooms/${state.roomCode}/players/${staleId}`, null);
+                        await rtdbSet(`amigos_rooms/${state.roomCode}/votes/${staleId}`, null);
+                        delete room.players[staleId];
+                    }
+                    if (staleIds.length) await rtdbPatch(`amigos_rooms/${state.roomCode}`, { updatedAt: Date.now() });
                 }
                 state.onlineRoomData = room;
                 state.targetScore = room.targetScore || 5;
@@ -1674,6 +1772,7 @@
                 }
 
                 document.getElementById('waiting-host-controls').classList.toggle('hidden', !state.isHost);
+                document.getElementById('btn-admin-view-questions').classList.toggle('hidden', !state.isHost);
                 document.getElementById('waiting-guest-msg').classList.toggle('hidden', state.isHost);
                 const myPlayer = room.players?.[state.myPlayerId];
                 const readyBtn = document.getElementById('btn-toggle-ready');
