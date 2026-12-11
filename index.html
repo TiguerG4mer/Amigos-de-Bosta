@@ -2077,6 +2077,14 @@
             document.getElementById('modal-custom-cards').classList.remove('hidden');
         };
 
+        window.confirmQuitGame = function() {
+            sfx.click();
+            const quitModal = document.getElementById('modal-confirm-quit');
+            if (quitModal) {
+                quitModal.classList.remove('hidden');
+            }
+        };
+
         window.executeQuitGame = async function() {
             sfx.click();
             document.getElementById('modal-confirm-quit').classList.add('hidden');
@@ -2731,46 +2739,23 @@
                 state.onlineRoomData = room;
                 state.targetScore = room.targetScore || 5;
                 state.isHost = room.hostId === state.myPlayerId;
-                renderOnlineState(room);
-            } catch (err) {}
+                await renderOnlineState(room);
+            } catch (err) {
+                console.warn("Erro ao sincronizar sala online:", err);
+            }
         }
-
-        window.startOnlineGame = async function() {
-            if (!state.isHost || !state.roomCode || !state.onlineRoomData) return;
-            const players = Object.values(state.onlineRoomData.players || {});
-            if (players.length < 3) {
-                showToast("É preciso pelo menos 3 jogadores para iniciar!", "error");
-                return;
-            }
-            const unreadyPlayers = players.filter(p => p.ready === false);
-            if (unreadyPlayers.length > 0) {
-                showToast(`À espera de: ${unreadyPlayers.map(p => p.name).join(', ')}`, "error");
-                return;
-            }
-
-            sfx.reveal();
-            const roomCards = Array.isArray(state.onlineRoomData.roomCustomCards) ? state.onlineRoomData.roomCustomCards : [];
-            const deck = buildFullDeck(roomCards);
-            const firstCard = normalizeCardObj(deck.pop());
-
-            await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
-                status: 'voting',
-                roundNumber: 1,
-                currentCard: firstCard.text,
-                currentCategory: firstCard.category,
-                deck,
-                votes: null,
-                tiebreaker: null,
-                updatedAt: Date.now()
-            });
-        };
-
         async function renderOnlineState(room) {
-            document.getElementById('header-room-code').textContent = room.code;
+            if (!room) return;
+            const setTextIfExists = (id, value) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value;
+            };
+
+            setTextIfExists('header-room-code', room.code || '----');
             state.roundNumber = room.roundNumber || 1;
             state.currentCardText = room.currentCard || "";
             state.currentCardCategory = room.currentCategory || "🔥 Clássica";
-            document.getElementById('header-round-info').textContent = `Ronda ${state.roundNumber}`;
+            setTextIfExists('header-round-info', `Ronda ${state.roundNumber}`);
 
             if (room.lastReaction && room.lastReaction.id && room.lastReaction.id !== state.lastSeenReactionId) {
                 state.lastSeenReactionId = room.lastReaction.id;
@@ -2780,26 +2765,29 @@
             const players = Object.values(room.players || {});
 
             if (room.status === 'waiting') {
-                document.getElementById('waiting-room-code').textContent = room.code;
-                document.getElementById('waiting-player-count').textContent = `${players.length} / ${room.maxPlayers || 12}`;
-                document.getElementById('waiting-players-list').innerHTML = players.map(p => {
-                    const isReady = p.ready !== false;
-                    const canKick = state.isHost && !p.isHost && p.id !== state.myPlayerId;
-                    return `
-                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</span>
-                                ${p.isHost ? '<span class="text-[11px] font-bold uppercase text-yellow-400 shrink-0">👑 Admin</span>' : ''}
+                setTextIfExists('waiting-room-code', room.code || '-----');
+                setTextIfExists('waiting-player-count', `${players.length} / ${room.maxPlayers || 12}`);
+                const waitingListEl = document.getElementById('waiting-players-list');
+                if (waitingListEl) {
+                    waitingListEl.innerHTML = players.map(p => {
+                        const isReady = p.ready !== false;
+                        const canKick = state.isHost && !p.isHost && p.id !== state.myPlayerId;
+                        return `
+                            <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</span>
+                                    ${p.isHost ? '<span class="text-[11px] font-bold uppercase text-yellow-400 shrink-0">👑 Admin</span>' : ''}
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${isReady ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-amber-500/15 border-amber-500/40 text-amber-300'}">
+                                        ${isReady ? '✅ Pronto' : '🚽 Ausente'}
+                                    </span>
+                                    ${canKick ? `<button type="button" onclick="kickOnlinePlayer('${p.id}')" class="text-zinc-500 hover:text-red-400 bg-zinc-900 border border-zinc-800 px-2 py-1 rounded-lg text-[11px] font-bold transition" title="Expulsar jogador"><i class="fa-solid fa-user-xmark"></i></button>` : ''}
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${isReady ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-amber-500/15 border-amber-500/40 text-amber-300'}">
-                                    ${isReady ? '✅ Pronto' : '🚽 Ausente'}
-                                </span>
-                                ${canKick ? `<button type="button" onclick="kickOnlinePlayer('${p.id}')" class="text-zinc-500 hover:text-red-400 bg-zinc-900 border border-zinc-800 px-2 py-1 rounded-lg text-[11px] font-bold transition" title="Expulsar jogador"><i class="fa-solid fa-user-xmark"></i></button>` : ''}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                        `;
+                    }).join('');
+                }
 
                 const me = room.players?.[state.myPlayerId];
                 const amIReady = me ? me.ready !== false : true;
@@ -2825,172 +2813,28 @@
                 }
 
                 const roomCards = Array.isArray(room.roomCustomCards) ? room.roomCustomCards : [];
-                document.getElementById('room-custom-cards-count').textContent = roomCards.length;
+                setTextIfExists('room-custom-cards-count', roomCards.length);
                 const roomCardsList = document.getElementById('room-custom-cards-list');
-                if (roomCards.length === 0) {
-                    roomCardsList.innerHTML = `<div class="text-xs text-zinc-500 text-center py-2">Nenhuma carta personalizada na sala ainda.</div>`;
-                } else {
-                    roomCardsList.innerHTML = roomCards.map((c, idx) => `
-                        <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                            <span class="text-zinc-200 truncate">${escapeHtml(c)}</span>
-                            <button type="button" onclick="removeRoomCustomCard(${idx})" class="text-zinc-500 hover:text-red-400 p-1">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    `).join('');
-                }
-
-                document.getElementById('waiting-host-controls').classList.toggle('hidden', !state.isHost);
-                document.getElementById('waiting-guest-msg').classList.toggle('hidden', state.isHost);
-                showScreen('screen-online-waiting');
-                return;
-            }
-
-            if (room.status === 'voting') {
-                const votes = room.votes || {};
-                const myVote = votes[state.myPlayerId];
-                const voteCount = Object.keys(votes).length;
-
-                document.getElementById('card-number').textContent = state.roundNumber;
-                document.getElementById('card-category-badge').textContent = state.currentCardCategory;
-                document.getElementById('question-text').textContent = state.currentCardText;
-                document.getElementById('round-reactions-box').classList.remove('hidden');
-
-                if (!myVote) {
-                    renderVotingScreen(null, false);
-                } else {
-                    document.getElementById('voting-area').classList.add('hidden');
-                    document.getElementById('online-voted-wait').classList.remove('hidden');
-                    document.getElementById('online-vote-progress').textContent = `${voteCount} de ${players.length} amigos já votaram...`;
-                    document.getElementById('online-voters-status').innerHTML = players.map(p => {
-                        const voted = Boolean(votes[p.id]);
-                        return `
-                            <span class="text-xs font-bold px-3 py-1 rounded-full border ${voted ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}">
-                                ${voted ? '✅' : '⏳'} ${escapeHtml(p.name)}
-                            </span>
-                        `;
-                    }).join('');
-                    showScreen('screen-round');
-                }
-
-                if (state.isHost && players.length > 0 && voteCount >= players.length) {
-                    const counts = {};
-                    players.forEach(p => counts[p.id] = 0);
-                    Object.values(votes).forEach(targetId => {
-                        if (counts[targetId] !== undefined) counts[targetId]++;
-                    });
-
-                    const maxVotes = Math.max(...Object.values(counts));
-                    const winners = players.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
-
-                    if (winners.length > 1) {
-                        await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
-                            status: 'reveal',
-                            tiebreaker: {
-                                tiedIds: winners.map(w => w.id),
-                                remainingIds: winners.map(w => w.id),
-                                choices: {},
-                                resolvedWinnerId: null,
-                                coinResult: null
-                            },
-                            updatedAt: Date.now()
-                        });
-                        return;
+                if (roomCardsList) {
+                    if (roomCards.length === 0) {
+                        roomCardsList.innerHTML = `<div class="text-xs text-zinc-500 text-center py-2">Nenhuma carta personalizada na sala ainda.</div>`;
+                    } else {
+                        roomCardsList.innerHTML = roomCards.map((c, idx) => `
+                            <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                                <span class="text-zinc-200 truncate">${escapeHtml(c)}</span>
+                                <button type="button" onclick="removeRoomCustomCard(${idx})" class="text-zinc-500 hover:text-red-400 p-1">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        `).join('');
                     }
-
-                    const updatedPlayers = { ...room.players };
-                    winners.forEach(w => {
-                        if (updatedPlayers[w.id]) {
-                            updatedPlayers[w.id].score = (updatedPlayers[w.id].score || 0) + 1;
-                        }
-                    });
-
-                    await rtdbPatch(`amigos_rooms/${state.roomCode}`, {
-                        status: 'reveal',
-                        players: updatedPlayers,
-                        tiebreaker: null,
-                        updatedAt: Date.now()
-                    });
-                }
-                return;
-            }
-
-            if (room.status === 'reveal') {
-                const votes = room.votes || {};
-                const counts = {};
-                players.forEach(p => counts[p.id] = 0);
-                Object.values(votes).forEach(targetId => {
-                    if (counts[targetId] !== undefined) counts[targetId]++;
-                });
-
-                const tb = room.tiebreaker || null;
-                let winners = [];
-                if (tb && tb.resolvedWinnerId) {
-                    winners = players.filter(p => p.id === tb.resolvedWinnerId);
-                } else if (!tb) {
-                    const maxVotes = Math.max(...Object.values(counts));
-                    winners = players.filter(p => counts[p.id] === maxVotes && maxVotes > 0);
                 }
 
-                renderRevealScreen(state.currentCardText, players, counts, winners, state.isHost, tb);
-                return;
-            }
-
-            if (room.status === 'gameover') {
-                renderGameOverScreen(players, state.isHost);
-            }
-        }
-
-        window.copyRoomCode = function() {
-            if (!state.roomCode) return;
-            const tempInput = document.createElement('input');
-            tempInput.value = state.roomCode;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            sfx.pop();
-            showToast(`Código ${state.roomCode} copiado!`, "success");
-        };
-
-        // =========================================================================
-        // 7. DESEMPATE POR CARA OU COROA
-        // =========================================================================
-        function getActiveTieIds(tb) {
-            if (!tb) return [];
-            if (Array.isArray(tb.remainingIds) && tb.remainingIds.length > 0) return tb.remainingIds;
-            return tb.tiedIds || [];
-        }
-
-        window.chooseCoinSide = async function(side) {
-            sfx.pop();
-            const oppositeSide = side === 'cara' ? 'coroa' : 'cara';
-
-            if (state.mode === 'local' && state.localTieState) {
-                const tb = state.localTieState;
-                const activeIds = getActiveTieIds(tb);
-                if (activeIds.length === 0) return;
-
-                const currentChooserId = activeIds.find(id => !tb.choices[id]);
-                if (!currentChooserId) {
-                    showToast("Todos os empatados já escolheram! Lança a moeda.", "info");
-                    return;
-                }
-
-                if (activeIds.length === 2) {
-                    const otherId = activeIds.find(id => id !== currentChooserId);
-                    tb.choices[currentChooserId] = side;
-                    if (otherId) tb.choices[otherId] = oppositeSide;
-                } else {
-                    tb.choices[currentChooserId] = side;
-                }
-
-                const counts = {};
-                state.localPlayers.forEach(p => counts[p.id] = 0);
-                Object.values(state.roundVotes).forEach(targetId => {
-                    if (counts[targetId] !== undefined) counts[targetId]++;
-                });
-                renderRevealScreen(state.currentCardText, state.localPlayers, counts, [], true, tb);
+                const hostControls = document.getElementById('waiting-host-controls');
+                if (hostControls) hostControls.classList.toggle('hidden', !state.isHost);
+                const guestMsg = document.getElementById('waiting-guest-msg');
+                if (guestMsg) guestMsg.classList.toggle('hidden', state.isHost);
+                showScreen('screen-online-waiting');
                 return;
             }
 
